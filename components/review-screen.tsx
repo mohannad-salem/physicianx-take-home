@@ -125,6 +125,8 @@ export function ReviewScreen({
   const sub = [profile.clinical.primarySpecialty.value, profile.clinical.subspecialty.value]
     .filter((v) => v && v !== "none")
     .join(" · ");
+  const readSeconds = profile.flags.readSeconds;
+  const subLine = [sub, typeof readSeconds === "number" ? `read in ${readSeconds} s` : ""].filter(Boolean).join(" · ");
 
   return (
     <div className="mx-auto w-full max-w-[1300px] px-5 pb-10 max-[900px]:px-0">
@@ -140,7 +142,7 @@ export function ReviewScreen({
           <h1 className="mb-1 mt-2.5 text-[40px] font-extralight leading-[1.1] tracking-[0.01em] max-[900px]:text-[32px]">
             {name ?? "Your profile"}
           </h1>
-          {sub ? <div className="text-[14px] text-muted">{sub}</div> : null}
+          {subLine ? <div className="text-[14px] text-muted">{subLine}</div> : null}
 
           <InstructionsWarning warnings={instructionWarnings(profile)} onGotIt={gotIt} onShowBullet={showBullet} />
 

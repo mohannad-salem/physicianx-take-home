@@ -118,6 +118,8 @@ export interface Flags {
   suspectedInstructions: string[];
   /** The physician pressed "Got it" on the warning (D-028). Saved, so it stays closed. */
   instructionsAcknowledged: boolean;
+  /** Whole seconds the upload screen waited for the CV to be read; shown as "read in N s". Absent in older saved profiles. */
+  readSeconds?: number;
 }
 
 export interface Profile {
