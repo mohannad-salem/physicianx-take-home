@@ -2,7 +2,7 @@
 
 Goal: a physician drops in their CV (PDF or .txt), checks a profile that only asks about what the AI wasn't sure of or couldn't find, and sees a match % with plain reasons for all 12 jobs, updating live as they edit. This is the whole first milestone: the four must-haves of D-001.
 
-Follows docs/design.md, docs/mockups/upload-states.html (upload) and docs/mockups/main-screen.html (profile and matches). Decisions D-000 to D-031 apply; numbers below refer to them.
+Follows docs/design.md, docs/mockups/upload-states.html (upload) and docs/mockups/main-screen.html (profile and matches). Decisions D-000 to D-040 apply; numbers below refer to them.
 
 ## Acceptance criteria
 
@@ -11,7 +11,7 @@ Follows docs/design.md, docs/mockups/upload-states.html (upload) and docs/mockup
 2. A PDF or .txt file up to 5 MB can be chosen or dropped. A PDF goes to Gemini as the file; a .txt goes as text. Both go through the same extraction and protections.
 3. A file of another type, or over 5 MB, is refused in the browser before any call, with the matching error from upload-states.html.
 4. While reading, the screen shows the three steps from design.md, the file name and size, and a seconds counter. No second upload can start, and there is no Cancel button and no time estimate.
-5. Each reading failure shows its own error box, with the wording from upload-states.html: can't read it, no Gemini key, free limit reached, can't reach Gemini, incomplete answer. "Try again" re-sends the same file from page memory; the file is never written to localStorage, disk or the server.
+5. Each reading failure shows its own error box, with the wording from upload-states.html: can't read it, no Gemini key, free limit reached, can't reach Gemini, incomplete answer, Gemini is busy (D-038; tag "Gemini is busy", message "Gemini is busy right now. Wait a minute, then try again."; retried up to twice before it shows, and never shown as a connection problem). "Try again" re-sends the same file from page memory; the file is never written to localStorage, disk or the server.
 6. If extraction says the file doesn't look like a physician's CV, the screen shows "This doesn't look like a physician's CV" with "Choose another file". No profile is saved, no experience-fit call is made, and no matches are shown.
 7. No error ever shows raw error text, a stack trace or a status code.
 
@@ -24,6 +24,7 @@ Follows docs/design.md, docs/mockups/upload-states.html (upload) and docs/mockup
 13. Years in practice are worked out by code from the dates after training, never by the AI.
 14. Extraction expands a region in preferred states (e.g. "Northeast") into states, shown as Please check.
 15. Camille's interventional cardiology exposure is marked "limited" (D-003), not a normal skill. Jordan's "US" is read as ultrasound.
+42. Code marks a board exam result or licence application as Please check when it is still pending more than 12 months after its date; a year-only date counts from the end of that year. The reason says when it was pending and asks if it still is (D-039). With today at 2026-12-05: Rafael's "ABIM exam 08/2023 - awaiting" and "applied PA 2024" are both Please check, whatever the AI said; a result pending since 2026-06 stays quiet.
 
 ### Review (D-010, D-028)
 16. The summary shows "N to check" and "N missing" and one quiet sentence. "Next to check" scrolls to the next unanswered field, ordered by how many of the 12 jobs have a rule that reads it, ties in group order, and gives it a soft amber ring.
@@ -38,8 +39,11 @@ Follows docs/design.md, docs/mockups/upload-states.html (upload) and docs/mockup
 23. The list of fields a rule reads is defined once in lib/profile and drives both the lock and the "Next to check" order.
 
 ### Matches (D-003, D-004, D-005, D-011, D-012, D-017, D-018, D-020, D-021, D-029)
-24. Once unlocked, all 12 jobs have a %. Jobs that pass every gate are in the main list, highest first; blocked jobs are in "Not a fit right now" as compact rows, each led by what would unblock it.
+24. Once unlocked, all 12 jobs have a %. Jobs that pass every gate are in the main list, highest first; blocked jobs are in "Not a fit right now" as compact rows, each listing every blocker: dead ends first (visa, specialty, subspecialty board or fellowship, required years, board), then fixable ones (licence, employment type). Jobs tied at 40% are ordered by their score before the cap, then job id (D-036). Example: Rafael's cardiology job with no J-1 waiver and no Vermont licence shows the visa blocker before the licence one.
 25. Gates (licence, visa, board, required years, specialty, required subspecialty board or fellowship, employment type) follow the exact lines in D-012 and D-020: each passed, partial (−10) or blocked. Blocked jobs get no AI points or adjustments and are capped at 40%.
+43. Only a board in the job's own specialty counts for the board gate; board pairs in data/term-synonyms.json link names, so "Cardiovascular Disease" counts for Cardiology. A board in another specialty counts as none for that job. Residents follow D-012 (D-033).
+44. A required subspecialty board or fellowship is met when the physician's name contains the job's as whole words, one way only: "Critical Care Medicine" meets "Critical Care"; "Cardiology" does not meet "Interventional Cardiology" (D-034). The same match decides the specialty fit points: a "Cardiology" physician gets 15, not 30, for a job whose subspecialty is Interventional Cardiology.
+45. ECFMG certification never changes the visa gate result (D-035).
 26. Fit points follow D-021 exactly. Each category is rounded; the final % is rounded once and kept between 0 and 100.
 27. The results in tests/fixtures/expected/ (D-032) are reproduced exactly: for each CV, the expected profile, the top 3 matches and the blocked job, with every gate result and category's points. If code and file disagree, the worker raises needs-decision and never edits the file. Worked example, to be checked against Mohannad's file: with today fixed at 2026-12-04, Rafael's fixture profile (Florida under licences I could get, employment types "open to any") and a faked experience fit of "good" for job-004 with no adjustments: job-004 shows 94% (rules 80, AI 14). Removing "Inpatient medicine" from his skills drops skills to 21 and job-004 to 90%.
 28. Job corrections from data/job-corrections.json apply (D-007); starter-pack/jobs.json is never changed. E.g. job-004 passes the licence gate for a physician who lists Florida under licences they could get.
@@ -49,10 +53,11 @@ Follows docs/design.md, docs/mockups/upload-states.html (upload) and docs/mockup
 32. Opening a job card shows "CAN YOU TAKE IT" gate lines, "HOW WELL IT FITS" lines with points out of the maximum, and the AI box with the experience-fit level and the quoted bullet.
 
 ### AI experience fit and adjustments (D-003, D-004, D-006, D-018)
-33. One call for all 12 jobs starts right after extraction, at temperature 0, with only the experience bullets and the jobs. It re-runs about a second after bullets stop changing, never for identical text (fingerprint), and shows "Updating…" on the AI line while running.
+33. One call for all 12 jobs starts right after extraction, at temperature 0, with only the experience (each role's title, organisation and bullets) and the jobs (D-037). It re-runs about a second after that experience stops changing, never for identical text (fingerprint), and shows "Updating…" on the AI line while running.
+46. A quote may come from a role title, an organisation or a bullet, and must still be found word for word (D-037). Example: a "good" rating for job-004 quoting "Hospitalist (locums)" from Rafael's role title is kept.
 34. A level above "none" without a word-for-word quote becomes "none"; an adjustment whose quote isn't found or whose field isn't on the fixed list is dropped; adjustments total at most ±5 per job.
 35. Accept applies the adjustment's change through lib/profile (origin "accepted_ai") and the adjustment disappears; Dismiss hides it, and a re-run never shows the same change again.
-36. If the call fails or there is no key, the rules part is scaled to 100 and the AI line says "Experience fit unavailable". The rest of the screen keeps working.
+36. If the call fails (including still busy after two retries, D-038) or there is no key, the rules part is scaled to 100 and the AI line says "Experience fit unavailable". The rest of the screen keeps working.
 
 ### Analytics (D-014, D-030)
 37. cv_extracted fires once per upload with success or failure, file type, seconds taken, number of fields to check and missing, and on failure the error kind.
@@ -61,16 +66,16 @@ Follows docs/design.md, docs/mockups/upload-states.html (upload) and docs/mockup
 40. All three go through the one track() in lib/analytics. No CV text, name, email, phone or file name is ever in an event.
 
 ### Tests (D-016)
-41. Tests use faked AI answers for the 3 CVs from tests/fixtures/ and never need a key or the network. They cover criteria 10 to 13, 25 to 28 (including every file in tests/fixtures/expected/), 34 and 35, and the three brief checks: Rafael's best fit is job-004, Camille isn't credited for interventional cardiology, Jordan's "US" is ultrasound.
+41. Tests use faked AI answers for the 3 CVs from tests/fixtures/ and never need a key or the network. They cover criteria 10 to 13, 25 to 28 (including every file in tests/fixtures/expected/), 34 and 35, 42 to 46, and the three brief checks: Rafael's best fit is job-004, Camille isn't credited for interventional cardiology, Jordan's "US" is ultrasound.
 
 ## Screens
 
 - **Upload** (docs/mockups/upload-states.html, states 1, 2): label pill "YOUR CV", "Start with your CV", the drop box with "Choose a file", "PDF or .txt, up to 5 MB · Sent once to Google Gemini to read it · Never saved". A file dragged over the box gives a solid accent border and "Drop to read it".
 - **Reading** (state 3): file name and size, seconds counter, the three steps with thin bars, "Next, you'll see your profile with anything to check marked." Reduced motion: bars still, no sliding.
-- **Upload errors** (states 4 to 11): the drop box stays; the error box sits under it with its tag, message, next step and button. File problems: "Choose a file". Reading problems: "Try again" (main) and "Choose another file" (glass). Not a physician's CV: "Choose another file".
+- **Upload errors** (states 4 to 11, plus Gemini is busy, not yet drawn): the drop box stays; the error box sits under it with its tag, message, next step and button. File problems: "Choose a file". Reading problems, including Gemini is busy: "Try again" (main) and "Choose another file" (glass). Not a physician's CV: "Choose another file".
 - **Review, the profile column** (main-screen.html, left): name, "read in N s", summary strip, the hidden-instructions box when needed (D-028), seven groups with each field in its state. After answering a check: the field goes quiet and the count drops; undo by "Change". After an edit: saved at once; undo by editing again. Next: "Next to check" until both counts are 0, then the summary says so.
 - **Locked matches** (right column, or the phone sheet): label pill, "Your matches", "Add N missing details to see your matches", and a button to the first missing field. No %.
-- **Matches** (main-screen.html, right): "Based on N unchecked fields" while any are left; job cards (closed and open) in the main list; the empty-list line when the main list has none; "Not a fit right now" compact rows; the meter legend. The AI line shows "Updating…" while re-running and "Experience fit unavailable" when it failed.
+- **Matches** (main-screen.html, right): "Based on N unchecked fields" while any are left; job cards (closed and open) in the main list; the empty-list line when the main list has none; "Not a fit right now" compact rows, each with every blocker in the D-036 order; the meter legend. The AI line shows "Updating…" while re-running and "Experience fit unavailable" when it failed.
 - **Phone, under 900px:** the profile full screen, a sticky bottom bar with a short summary and "View matches", and the matches as a full-screen sheet with "Close". While matches are locked, the bar says "N missing details" with "Show me", which jumps to the first missing field (D-031).
 - **Start over:** the in-place confirmation from design.md, never a browser pop-up.
 - Check: double taps (upload can't start twice; Accept can't apply twice), no raw error text, the phone keyboard never covers the field being typed in, Back and refresh never lose typed input, dark and light themes, reduced motion, 44px tap targets, every % has an accessible name ("94 percent match").
