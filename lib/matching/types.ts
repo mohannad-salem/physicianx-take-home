@@ -135,7 +135,7 @@ export interface MatchResult {
   /** Position inside its group, from 1. */
   rank: number;
   gates: GateResult[];
-  /** Gate ids that block the job. */
+  /** Gate ids that block the job, in the order of blockedReasons. */
   blockedBy: GateId[];
   fit: Record<FitCategory, number>;
   fitLines: FitLine[];
@@ -148,6 +148,8 @@ export interface MatchResult {
   /** Adjustments that count (not dismissed, job not blocked); total clamped to ±5. */
   adjustments: Adjustment[];
   adjustmentPoints: number;
+  /** Every blocker's line: dead ends first (visa, specialty, subspecialty, required years, board), then fixable ones (licence, employment type). Empty for jobs in the main list. */
+  blockedReasons: string[];
   /** Leads the compact row of a blocked job: what would unblock it. Null for jobs in the main list. */
   firstReason: string | null;
 }
