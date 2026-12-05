@@ -175,7 +175,10 @@ export interface BuildOptions {
   cvText?: string;
 }
 
-export function buildProfile(raw: RawExtraction, options: BuildOptions = {}): Profile {
+export function buildProfile(rawAnswer: RawExtraction, options: BuildOptions = {}): Profile {
+  // For a .txt, a source line that isn't in the CV counts as no source at all, before any state is
+  // set, so a made-up line can't make an inferred value quiet (D-022, D-023).
+  const raw = options.cvText === undefined ? rawAnswer : nullUnverifiedSources(structuredClone(rawAnswer), options.cvText);
   const profile = emptyProfile();
 
   // Who
@@ -294,6 +297,17 @@ export function buildProfile(raw: RawExtraction, options: BuildOptions = {}): Pr
 
   if (options.cvText !== undefined) dropUnverifiedSources(profile, options.cvText);
   return withYearsInPractice(profile, options.today ?? new Date());
+}
+
+function nullUnverifiedSources<T>(node: T, cvText: string): T {
+  if (Array.isArray(node)) {
+    node.forEach((n) => nullUnverifiedSources(n, cvText));
+  } else if (typeof node === "object" && node !== null) {
+    const record = node as Record<string, unknown>;
+    if (typeof record.source === "string" && !textHasQuote(cvText, record.source, 2)) record.source = null;
+    for (const key of Object.keys(record)) if (key !== "source") nullUnverifiedSources(record[key], cvText);
+  }
+  return node;
 }
 
 /** For a .txt CV: a "source" line that isn't in the CV word for word is dropped, never shown. */
