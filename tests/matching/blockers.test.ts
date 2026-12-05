@@ -47,4 +47,12 @@ describe("Not a fit right now: ties at the cap (criterion 2)", () => {
     expect(scores).toEqual([...scores].sort((a, b) => b - a));
     expect(list.map((m) => m.rank)).toEqual(list.map((_, i) => i + 1));
   });
+
+  it("the full order is percent, then score before the cap, then job id (all highest or lowest as stated)", () => {
+    const list = notAFit();
+    const expected = [...list].sort(
+      (a, b) => b.percent - a.percent || b.scoreBeforeCap - a.scoreBeforeCap || a.jobId.localeCompare(b.jobId),
+    );
+    expect(list.map((m) => m.jobId)).toEqual(expected.map((m) => m.jobId));
+  });
 });
