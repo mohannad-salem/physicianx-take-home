@@ -2,7 +2,7 @@
 
 Goal: a physician drops in their CV (PDF or .txt), checks a profile that only asks about what the AI wasn't sure of or couldn't find, and sees a match % with plain reasons for all 12 jobs, updating live as they edit. This is the whole first milestone: the four must-haves of D-001.
 
-Follows docs/design.md, docs/mockups/upload-states.html (upload) and docs/mockups/main-screen.html (profile and matches). Decisions D-000 to D-040 apply; numbers below refer to them.
+Follows docs/design.md, docs/mockups/upload-states.html (upload) and docs/mockups/main-screen.html (profile and matches). Decisions D-000 to D-044 apply; numbers below refer to them.
 
 ## Acceptance criteria
 
@@ -25,6 +25,9 @@ Follows docs/design.md, docs/mockups/upload-states.html (upload) and docs/mockup
 14. Extraction expands a region in preferred states (e.g. "Northeast") into states, shown as Please check.
 15. Camille's interventional cardiology exposure is marked "limited" (D-003), not a normal skill. Jordan's "US" is read as ultrasound.
 42. Code marks a board exam result or licence application as Please check when it is still pending more than 12 months after its date; a year-only date counts from the end of that year. The reason says when it was pending and asks if it still is (D-039). With today at 2026-12-05: Rafael's "ABIM exam 08/2023 - awaiting" and "applied PA 2024" are both Please check, whatever the AI said; a result pending since 2026-06 stays quiet.
+47. When the CV line a board comes from says "awaiting" or "pending", code sets that board's status to exam taken, result pending, whatever the AI read (D-041). Example: Rafael's "ABIM exam 08/2023 - awaiting (eligible)" is exam taken, result pending even when the faked AI answer says plain eligible, so no job tells him he hasn't taken the exam.
+49. Skills and procedures count as one for Missing (D-044): if either list has items, the other is not Missing and shows "None found", and it doesn't lock the matches. Only when both are empty are they Missing. Examples: Camille (all items under procedures) and Jordan (all under skills) are not asked to add the empty list.
+50. Extraction splits a combined item into separate items: "Stress echocardiography and exercise stress testing" becomes "Stress echocardiography" and "Exercise stress testing".
 
 ### Review (D-010, D-028)
 16. The summary shows "N to check" and "N missing" and one quiet sentence. "Next to check" scrolls to the next unanswered field, ordered by how many of the 12 jobs have a rule that reads it, ties in group order, and gives it a soft amber ring.
@@ -39,11 +42,13 @@ Follows docs/design.md, docs/mockups/upload-states.html (upload) and docs/mockup
 23. The list of fields a rule reads is defined once in lib/profile and drives both the lock and the "Next to check" order.
 
 ### Matches (D-003, D-004, D-005, D-011, D-012, D-017, D-018, D-020, D-021, D-029)
-24. Once unlocked, all 12 jobs have a %. Jobs that pass every gate are in the main list, highest first; blocked jobs are in "Not a fit right now" as compact rows, each listing every blocker: dead ends first (visa, specialty, subspecialty board or fellowship, required years, board), then fixable ones (licence, employment type). Jobs tied at 40% are ordered by their score before the cap, then job id (D-036). Example: Rafael's cardiology job with no J-1 waiver and no Vermont licence shows the visa blocker before the licence one.
+24. Once unlocked, all 12 jobs have a %. Jobs that pass every gate are in the main list, highest first; blocked jobs are in "Not a fit right now" as compact rows, each listing every blocker: dead ends first (visa, specialty, subspecialty board or fellowship, required years, board), then fixable ones (licence, employment type) (D-036). The rows list jobs whose blockers are all fixable first, then the rest; within each, by score before the cap, then job id (D-042). Examples: Rafael's cardiology job with no J-1 waiver and no Vermont licence shows the visa blocker before the licence one; Ann Arbor (only a missing licence) sits above Austin (blocked by the visa).
 25. Gates (licence, visa, board, required years, specialty, required subspecialty board or fellowship, employment type) follow the exact lines in D-012 and D-020: each passed, partial (−10) or blocked. Blocked jobs get no AI points or adjustments and are capped at 40%.
 43. Only a board in the job's own specialty counts for the board gate; board pairs in data/term-synonyms.json link names, so "Cardiovascular Disease" counts for Cardiology. A board in another specialty counts as none for that job. Residents follow D-012 (D-033).
 44. A required subspecialty board or fellowship is met when the physician's name contains the job's as whole words, one way only: "Critical Care Medicine" meets "Critical Care"; "Cardiology" does not meet "Interventional Cardiology" (D-034). The same match decides the specialty fit points: a "Cardiology" physician gets 15, not 30, for a job whose subspecialty is Interventional Cardiology.
 45. ECFMG certification never changes the visa gate result (D-035).
+48. When the specialty gate blocks a job, that job shows no board line, neither in its gate lines nor in its blockers (D-043). Example: Camille's Emergency Medicine rows never say she isn't board eligible.
+51. Every reason line addresses the physician as "you" in plain words. No reason ever shows a code name (such as in_training or eligible_exam_pending) or the word "candidate".
 26. Fit points follow D-021 exactly. Each category is rounded; the final % is rounded once and kept between 0 and 100.
 27. The results in tests/fixtures/expected/ (D-032) are reproduced exactly: for each CV, the expected profile, the top 3 matches and the blocked job, with every gate result and category's points. If code and file disagree, the worker raises needs-decision and never edits the file. Worked example, to be checked against Mohannad's file: with today fixed at 2026-12-04, Rafael's fixture profile (Florida under licences I could get, employment types "open to any") and a faked experience fit of "good" for job-004 with no adjustments: job-004 shows 94% (rules 80, AI 14). Removing "Inpatient medicine" from his skills drops skills to 21 and job-004 to 90%.
 28. Job corrections from data/job-corrections.json apply (D-007); starter-pack/jobs.json is never changed. E.g. job-004 passes the licence gate for a physician who lists Florida under licences they could get.
@@ -66,7 +71,7 @@ Follows docs/design.md, docs/mockups/upload-states.html (upload) and docs/mockup
 40. All three go through the one track() in lib/analytics. No CV text, name, email, phone or file name is ever in an event.
 
 ### Tests (D-016)
-41. Tests use faked AI answers for the 3 CVs from tests/fixtures/ and never need a key or the network. They cover criteria 10 to 13, 25 to 28 (including every file in tests/fixtures/expected/), 34 and 35, 42 to 46, and the three brief checks: Rafael's best fit is job-004, Camille isn't credited for interventional cardiology, Jordan's "US" is ultrasound.
+41. Tests use faked AI answers for the 3 CVs from tests/fixtures/ and never need a key or the network. They cover criteria 10 to 13, 25 to 28 (including every file in tests/fixtures/expected/), 34 and 35, 42 to 49, 51, and the three brief checks: Rafael's best fit is job-004, Camille isn't credited for interventional cardiology, Jordan's "US" is ultrasound.
 
 ## Screens
 
@@ -75,7 +80,7 @@ Follows docs/design.md, docs/mockups/upload-states.html (upload) and docs/mockup
 - **Upload errors** (states 4 to 11, plus Gemini is busy, not yet drawn): the drop box stays; the error box sits under it with its tag, message, next step and button. File problems: "Choose a file". Reading problems, including Gemini is busy: "Try again" (main) and "Choose another file" (glass). Not a physician's CV: "Choose another file".
 - **Review, the profile column** (main-screen.html, left): name, "read in N s", summary strip, the hidden-instructions box when needed (D-028), seven groups with each field in its state. After answering a check: the field goes quiet and the count drops; undo by "Change". After an edit: saved at once; undo by editing again. Next: "Next to check" until both counts are 0, then the summary says so.
 - **Locked matches** (right column, or the phone sheet): label pill, "Your matches", "Add N missing details to see your matches", and a button to the first missing field. No %.
-- **Matches** (main-screen.html, right): "Based on N unchecked fields" while any are left; job cards (closed and open) in the main list; the empty-list line when the main list has none; "Not a fit right now" compact rows, each with every blocker in the D-036 order; the meter legend. The AI line shows "Updating…" while re-running and "Experience fit unavailable" when it failed.
+- **Matches** (main-screen.html, right): "Based on N unchecked fields" while any are left; job cards (closed and open) in the main list; the empty-list line when the main list has none; "Not a fit right now" compact rows, each with every blocker in the D-036 order, rows ordered as in D-042, and no board line on a specialty-blocked job (D-043); the meter legend. The AI line shows "Updating…" while re-running and "Experience fit unavailable" when it failed.
 - **Phone, under 900px:** the profile full screen, a sticky bottom bar with a short summary and "View matches", and the matches as a full-screen sheet with "Close". While matches are locked, the bar says "N missing details" with "Show me", which jumps to the first missing field (D-031).
 - **Start over:** the in-place confirmation from design.md, never a browser pop-up.
 - Check: double taps (upload can't start twice; Accept can't apply twice), no raw error text, the phone keyboard never covers the field being typed in, Back and refresh never lose typed input, dark and light themes, reduced motion, 44px tap targets, every % has an accessible name ("94 percent match").

@@ -16,7 +16,7 @@ All data lives in the browser (D-015) except the job files, which ship with the 
 | **Experience-fit result** | `fingerprint`, `perJob: { jobId, level, quote }[]`, `adjustments[]`, `status` | Owned by `useExperienceFit` (D-018), saved in localStorage by fingerprint. The fingerprint and the call cover each role's title, organisation and bullets; `quote` may come from any of them (D-037). `level`: none / some / good / strong = 0 / 7 / 14 / 20. `status`: ready / updating / unavailable. |
 | **Adjustment** | `jobId`, `points` (−5 to +5), `quote`, `ruleDisagreedWith`, `change: { field, action: add or mark_limited, value }` | Dropped by `lib/ai` if the quote isn't word for word in the bullets or the field isn't on the fixed list (D-003, D-006). |
 | **Dismissal** | `field`, `action`, `value` | Stored with the experience-fit result; any adjustment carrying the same change is hidden, across re-runs (D-018). |
-| **Match result** | `jobId`, `percent`, `group` (main or not_a_fit_now), `gates[]`, `fitLines[]`, `aiLine`, `adjustments[]`, `rank` | Worked out by `lib/matching` on every change; never stored. For a blocked job, `gates[]` lists every blocker, dead ends first (visa, specialty, subspecialty board or fellowship, required years, board), then fixable ones (licence, employment type). Jobs tied at the 40% cap rank by their score before the cap, then job id (D-036). |
+| **Match result** | `jobId`, `percent`, `group` (main or not_a_fit_now), `gates[]`, `fitLines[]`, `aiLine`, `adjustments[]`, `rank` | Worked out by `lib/matching` on every change; never stored. For a blocked job, `gates[]` lists every blocker, dead ends first (visa, specialty, subspecialty board or fellowship, required years, board), then fixable ones (licence, employment type). When the specialty gate blocks, no board gate is listed (D-043). `rank` among blocked jobs: all-fixable blockers first, then the rest; within each, score before the cap, then job id (D-042). |
 | **Analytics event** | `name`, `data`, `at` | `cv_extracted` (with `errorKind` on failure, D-030, including Gemini is busy, D-038), `field_corrected`, `match_opened` (D-014). No personal details in `data`. |
 
 ### Profile groups
@@ -34,9 +34,13 @@ All data lives in the browser (D-015) except the job files, which ship with the 
 
 Fields filled in on the review screen because a CV rarely has them (D-009): work authorisation when the CV doesn't say, earliest start date, open to relocation, licences I could get. They start as `missing`, never guessed.
 
+When a board's source line says "awaiting" or "pending", code sets its status to `eligible_exam_pending`, whatever the AI read (D-041).
+
+Skills and procedures count as one for Missing: if either list has items, the other is not `missing` and shows "None found"; only both empty are `missing` (D-044). A combined item on the CV ("Stress echocardiography and exercise stress testing") is extracted as separate items.
+
 A board with status `eligible_exam_pending` or a licence with status `pending` is set to `check` by code when its date is more than 12 months before today; a year-only date counts from the end of that year (D-039).
 
-**Fields a match rule reads** (lock the matches when missing, D-013; drive the "Next to check" order, D-010): specialty, subspecialty, boards, in training and finish date, fellowships, years in practice, licences, licences I could get, citizenship, work authorisation, ECFMG, skills, procedures, languages, preferred states, open to relocation, employment types, earliest start date. Defined once in `lib/profile`.
+**Fields a match rule reads** (lock the matches when missing, D-013; drive the "Next to check" order, D-010): specialty, subspecialty, boards, in training and finish date, fellowships, years in practice, licences, licences I could get, citizenship, work authorisation, ECFMG, skills and procedures (one entry, D-044), languages, preferred states, open to relocation, employment types, earliest start date. Defined once in `lib/profile`.
 
 ## Relationships
 

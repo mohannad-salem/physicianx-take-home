@@ -10,11 +10,15 @@ When a milestone is finished, the design partner's "milestone close" session mov
 
 ## Rules in force
 
+- D-044: Skills and procedures count as one for Missing: if either list has items, the other is not Missing and shows "None found"; only both empty is Missing. (first milestone)
+- D-043: When the specialty gate already blocks a job, the board line is not shown for that job (not in its gates, not in its blockers). (first milestone)
+- D-042: "Not a fit right now" lists jobs whose blockers are all fixable (licence, employment type) first, then the rest; within each group by score before the cap, then job id. (Refines D-036.) (first milestone)
+- D-041: When the CV line a board comes from says "awaiting" or "pending", code sets the board status to exam taken, result pending (eligible_exam_pending), whatever the AI read. (first milestone)
 - D-040: The default model in .env.example is the fastest reliable free-tier Flash model, gemini-3.6-flash for now; the name still lives in GEMINI_MODEL. (Amends D-016.) (first milestone)
 - D-039: Code marks a board exam result or a licence application as Please check when it is still pending more than 12 months after its date (a date given only as a year counts from the end of that year), with a reason that says when it was pending and asks if it still is. (first milestone)
 - D-038: "Gemini is busy" is a ninth error kind (adds to D-030 and D-026's reading problems), shown as "Gemini is busy right now. Wait a minute, then try again."; both Gemini calls are retried up to twice before giving up (for experience fit, giving up means "Experience fit unavailable"). (first milestone)
 - D-037: The experience-fit call reads each role's title and organisation as well as its bullets, and a quote may come from any of them; the word-for-word quote check still applies. (Widens D-006 and D-018.) (first milestone)
-- D-036: A blocked job lists every blocker, dead ends first (visa, specialty, subspecialty board or fellowship, required years, board), then fixable ones (licence, employment type); jobs tied at the 40% cap are sorted by their score before the cap, then by job id. (Refines D-005.) (first milestone)
+- D-036: A blocked job lists every blocker, dead ends first (visa, specialty, subspecialty board or fellowship, required years, board), then fixable ones (licence, employment type); the order of the rows is set by D-042 (which replaced this rule's tie order). (Refines D-005.) (first milestone)
 - D-035: ECFMG certification does not affect the visa gate. (first milestone)
 - D-034: A subspecialty, subspecialty board or fellowship name matches the job's when the physician's name contains the job's name as whole words, one way only ("Critical Care Medicine" meets "Critical Care"; "Cardiology" does not meet "Interventional Cardiology"); the same match decides the gate (D-012) and the specialty points (D-021). (first milestone)
 - D-033: Only a board in the job's own specialty counts for the board gate, with board pairs in data/term-synonyms.json linking names ("Cardiovascular Disease" counts for Cardiology); a board in another specialty counts as none for that job; residents follow D-012. (first milestone)
@@ -64,6 +68,34 @@ Decision: what Mohannad chose
 Why: his reason, in a sentence or two
 Applies to: which parts of the app this rule covers
 ```
+
+## D-044: Skills and procedures count as one for Missing (2026-12-05)
+Question: on the live runs, the AI put all of Camille's items under procedures and all of Jordan's under skills, so the empty list showed as Missing and asked them to add something they had already listed (live runs of all three CVs)
+Options considered: Mohannad's answer from the live-run review; no other options recorded
+Decision: skills and procedures count as one for Missing. If either list has items, the other is not Missing and shows "None found". Only when both are empty are they Missing.
+Why: the split between a skill and a procedure is the AI's guess; the physician shouldn't be asked to fill a list just because the AI filed everything in the other one. Fit points already pool both lists (D-021), so nothing in the score changes.
+Applies to: lib/profile (fields a match rule reads, the lock and "Next to check"), review screen
+
+## D-043: No board line on a job the specialty gate blocks (2026-12-05)
+Question: Camille, certified four times, was told "you aren't board eligible yet" on the Emergency Medicine jobs, because her boards are in another specialty (D-033) (live runs of all three CVs)
+Options considered: Mohannad's answer from the live-run review; no other options recorded
+Decision: when the specialty gate already blocks a job, the board line is not shown for that job, neither in its gate lines nor in its blockers in "Not a fit right now".
+Why: once the specialty is wrong, a board line adds nothing true and can read as an insult to a fully certified physician.
+Applies to: lib/matching gate and reason lines, job card, "Not a fit right now" rows
+
+## D-042: Order of "Not a fit right now" (2026-12-05)
+Question: Austin (blocked by the visa) sat above Ann Arbor (only a missing licence), so a dead end looked closer than a job the physician could fix (live runs of all three CVs)
+Options considered: Mohannad's answer from the live-run review; no other options recorded
+Decision: jobs whose blockers are all fixable (licence, employment type) come first, then the rest. Within each group, jobs are sorted by their score before the cap, then by job id. The order of blockers inside each row is unchanged (D-036).
+Why: a job the physician can unblock themselves is closer than one with a dead end, whatever the score.
+Applies to: lib/matching sort, "Not a fit right now" rows. Refines D-036 (replaces its tie order).
+
+## D-041: "Awaiting" or "pending" on a board line means exam taken (2026-12-05)
+Question: the AI read Rafael's "ABIM exam 08/2023 - awaiting (eligible)" as plain eligible, so Austin's row told him "You haven't taken the exam yet", which is false (live runs of all three CVs)
+Options considered: Mohannad's answer from the live-run review; no other options recorded
+Decision: when the CV line a board comes from says "awaiting" or "pending", code sets the board status to exam taken, result pending (eligible_exam_pending), whatever the AI read. D-039 then still applies to it (Please check when pending over 12 months).
+Why: those words mean the exam was taken; code makes sure a wrong AI reading can't turn a pending result into "not taken", which D-012 treats as a dead end.
+Applies to: the code that sets field values and states in lib/ai, Rafael's fixtures and expected results
 
 ## D-040: Default Gemini model (2026-12-05)
 Question: which model .env.example should default to, after the first live run with a real key (PR #10, question 4)
