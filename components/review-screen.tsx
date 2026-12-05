@@ -7,8 +7,10 @@ import {
   GROUPS,
   GROUP_LABELS,
   acknowledgeInstructions,
+  applyDraft,
   allRows,
   answerCheck,
+  answerItem,
   answerNone,
   clearAll,
   fieldReach,
@@ -19,6 +21,8 @@ import {
   summarise,
   summaryLine,
   withYearsInPractice,
+  type ApplyResult,
+  type Draft,
   type EditResult,
   type Profile,
 } from "@/lib/profile";
@@ -76,17 +80,19 @@ export function ReviewScreen({
   }
 
   function onConfirm(id: string) {
-    applyResult(id, answerCheck(latest.current, rowSpec(id)!, "confirm"));
+    applyResult(id, answerCheck(latest.current, rowSpec(id)!));
   }
-  function onAlt(id: string, action: "mark_active" | "remove_checked") {
-    applyResult(id, answerCheck(latest.current, rowSpec(id)!, action));
+  function onAnswerItem(id: string, index: number, action: "confirm" | "mark_active" | "remove_checked") {
+    applyResult(id, answerItem(latest.current, rowSpec(id)!, index, action));
   }
   function onNone(id: string) {
     applyResult(id, answerNone(latest.current, rowSpec(id)!.ref));
   }
-  function onSave(id: string, result: EditResult) {
-    // The editor drafted from the profile it was shown; re-apply on the newest only if it moved.
-    applyResult(id, result);
+  /** Applies what was typed to the newest profile, so a save never overwrites an answer given meanwhile. */
+  function onSave(id: string, draft: Draft): ApplyResult {
+    const r = applyDraft(latest.current, rowSpec(id)!, draft);
+    if (r.ok) applyResult(id, r.result);
+    return r;
   }
 
   function nextToCheck() {
@@ -172,7 +178,8 @@ export function ReviewScreen({
                     onSave={onSave}
                     onNone={onNone}
                     onConfirm={onConfirm}
-                    onAlt={onAlt}
+                    onAnswerItem={onAnswerItem}
+                    onCloseEditor={() => setOpenEditor(null)}
                   />
                 ))}
             </section>

@@ -26,6 +26,16 @@ export interface Chip {
 
 export type AltAction = "edit" | "mark_active" | "remove_checked";
 
+/** One Please check value inside a list, answered on its own. */
+export interface FlaggedItem {
+  /** Position in the list's items. */
+  index: number;
+  text: string;
+  reason: string | null;
+  quote: string | null;
+  answers: NonNullable<RowView["answers"]>;
+}
+
 export interface RowView {
   id: string;
   label: string;
@@ -42,6 +52,8 @@ export interface RowView {
   /** Jobs with a rule that reads this field; 0 for fields no rule reads. */
   affects: number;
   readsMatch: boolean;
+  /** Every Please check value of a list, each with its own reason, CV line and buttons. */
+  flagged: FlaggedItem[];
   answers: { confirm: string; alt: string; altAction: AltAction } | null;
 }
 
@@ -129,12 +141,12 @@ function sourceOf(f: Field<unknown>): string | null {
   return f.source ?? null;
 }
 
-export function altFor(spec: RowSpec, profile: Profile): RowView["answers"] {
-  const entry = (profile[spec.ref.group] as unknown as Record<string, unknown>)[spec.ref.key] as ListField<{ status?: string }> | Field<unknown>;
-  if (spec.id === "licences" && "items" in entry && entry.items.some((i) => i.state === "check" && i.value?.status === "pending")) {
+/** The two buttons for one flagged value, fitted to the question (criterion 17). */
+export function altFor(spec: RowSpec, value: unknown): NonNullable<RowView["answers"]> {
+  if (spec.id === "licences" && (value as { status?: string } | null)?.status === "pending") {
     return { confirm: "Still pending", alt: "It's active now", altAction: "mark_active" };
   }
-  if ((spec.id === "skills" || spec.id === "procedures") && "items" in entry) {
+  if (spec.id === "skills" || spec.id === "procedures") {
     return { confirm: "That's right", alt: "Remove it", altAction: "remove_checked" };
   }
   return { confirm: "That's right", alt: "Change", altAction: "edit" };
@@ -156,6 +168,7 @@ export function rowView(profile: Profile, spec: RowSpec, reach: Record<string, n
     addedByYou: false,
     affects: reach[spec.id] ?? 0,
     readsMatch: Boolean(getMatchField(spec.id)),
+    flagged: [],
     answers: null,
   };
 
@@ -174,12 +187,17 @@ export function rowView(profile: Profile, spec: RowSpec, reach: Record<string, n
       needsCheck: item.state === "check",
     }));
     if (list.items.length === 0) base.text = "None";
-    const flagged = list.items.find((i) => i.state === "check");
-    if (flagged) {
-      base.reason = flagged.reason ?? null;
-      base.quote = sourceOf(flagged);
-      base.answers = altFor(spec, profile);
-    }
+    base.flagged = list.items.flatMap((item, index) =>
+      item.state === "check"
+        ? [{
+            index,
+            text: describeOne(spec, item.value),
+            reason: item.reason ?? null,
+            quote: sourceOf(item),
+            answers: altFor(spec, item.value),
+          }]
+        : [],
+    );
     base.addedByYou = list.items.length > 0 && list.items.every((i) => i.origin === "added_by_you");
     return base;
   }
@@ -190,7 +208,7 @@ export function rowView(profile: Profile, spec: RowSpec, reach: Record<string, n
   if (f.state === "check") {
     base.reason = f.reason ?? null;
     base.quote = sourceOf(f);
-    base.answers = altFor(spec, profile);
+    base.answers = altFor(spec, f.value);
   } else if (f.origin === "rewritten") {
     base.source = sourceOf(f);
   }

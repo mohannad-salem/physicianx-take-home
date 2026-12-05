@@ -70,12 +70,12 @@ describe("summary and Next to check (criterion 16)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Next to check" }));
     const first = document.getElementById(`field-${order[0].id}`)!;
-    expect(first.className).toContain("shadow-[0_0_0_3px");
+    expect(first.dataset.ring).toBe("true");
     expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ block: "center" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Next to check" }));
-    expect(document.getElementById(`field-${order[1].id}`)!.className).toContain("shadow-[0_0_0_3px");
-    expect(first.className).not.toContain("shadow-[0_0_0_3px");
+    expect(document.getElementById(`field-${order[1].id}`)!.dataset.ring).toBe("true");
+    expect(first.dataset.ring).toBeUndefined();
   });
 
   it("orders by how many jobs read the field, ties in group order", () => {
@@ -112,8 +112,35 @@ describe("answering a Please check field (criterion 17)", () => {
     expect(screen.getByText(`${before - 1} to check`)).toBeInTheDocument();
   });
 
+  it("answers each flagged value of a list on its own", () => {
+    const p = rafael();
+    p.skills.skills.items = [
+      { value: { name: "Inpatient medicine", level: "normal" }, state: "check", origin: "rewritten", reason: "Reason one.", source: "Hospitalist (locums)" },
+      { value: { name: "Telemedicine", level: "normal" }, state: "check", origin: "rewritten", reason: "Reason two.", source: "Tele visits" },
+      { value: { name: "Sepsis care", level: "normal" }, state: "from_cv", origin: "cv" },
+    ];
+    saved(p);
+    render(<Home />);
+    const row = () => document.getElementById("field-skills")!;
+    expect(within(row()).getAllByTestId("flagged-item")).toHaveLength(2);
+    expect(within(row()).getByText("Reason one.")).toBeInTheDocument();
+    expect(within(row()).getByText("“Tele visits”")).toBeInTheDocument();
+
+    fireEvent.click(within(row()).getByRole("button", { name: "Remove it: Inpatient medicine" }));
+    let skills = loadProfile(localStorage)!.skills.skills.items.map((i) => i.value!.name);
+    expect(skills).toEqual(["Telemedicine", "Sepsis care"]);
+    expect(row().dataset.state).toBe("check");
+    expect(within(row()).getAllByTestId("flagged-item")).toHaveLength(1);
+
+    fireEvent.click(within(row()).getByRole("button", { name: "That's right: Telemedicine" }));
+    skills = loadProfile(localStorage)!.skills.skills.items.map((i) => i.value!.name);
+    expect(skills).toEqual(["Telemedicine", "Sepsis care"]);
+    expect(row().dataset.state).toBe("from_cv");
+  });
+
   it("a pending licence offers 'Still pending' and 'It's active now'", () => {
     const p = rafael();
+    for (const i of p.eligibility.licences.items) i.state = "from_cv";
     p.eligibility.licences.items.push({
       value: { state: "PA", status: "pending" },
       state: "check",
@@ -124,8 +151,8 @@ describe("answering a Please check field (criterion 17)", () => {
     saved(p);
     render(<Home />);
     const row = document.getElementById("field-licences")!;
-    expect(within(row).getByRole("button", { name: "Still pending" })).toBeInTheDocument();
-    fireEvent.click(within(row).getByRole("button", { name: "It's active now" }));
+    expect(within(row).getByRole("button", { name: /^Still pending/ })).toBeInTheDocument();
+    fireEvent.click(within(row).getByRole("button", { name: /^It's active now/ }));
     const after = loadProfile(localStorage)!;
     expect(after.eligibility.licences.items.at(-1)!.value).toEqual({ state: "PA", status: "active" });
     expect(document.getElementById("field-licences")!.dataset.state).toBe("from_cv");
@@ -133,6 +160,34 @@ describe("answering a Please check field (criterion 17)", () => {
 });
 
 describe("edits are saved at once (criterion 18)", () => {
+  it("typing into a Missing field is kept without pressing Save, and survives a remount", () => {
+    const p = rafael();
+    p.who.phone = { value: null, state: "missing", origin: null };
+    saved(p);
+    const events: string[] = [];
+    setSink((e) => events.push(e.name));
+    const { unmount } = render(<Home />);
+    fireEvent.change(within(document.getElementById("field-phone")!).getByLabelText("Phone"), { target: { value: "555-0199" } });
+    expect(events).not.toContain("field_corrected");
+    expect(loadProfile(localStorage)!.who.phone.state).toBe("missing");
+    unmount();
+    render(<Home />);
+    expect(within(document.getElementById("field-phone")!).getByLabelText("Phone")).toHaveValue("555-0199");
+  });
+
+  it("an open editor with unsaved typing reopens after a refresh, and Cancel drops the draft", () => {
+    saved(rafael());
+    const { unmount } = render(<Home />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit Email" }));
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "new@example.com" } });
+    unmount();
+    render(<Home />);
+    expect(screen.getByLabelText("Email")).toHaveValue("new@example.com");
+    fireEvent.click(within(document.getElementById("field-email")!).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByLabelText("Email")).toBeNull();
+    expect(localStorage.getItem(`${STORAGE_PREFIX}draft.email`)).toBeNull();
+  });
+
   it("a typed answer to a Missing field is in localStorage straight away and survives a refresh", () => {
     const p = rafael();
     p.who.phone = { value: null, state: "missing", origin: null };
@@ -202,7 +257,10 @@ describe("hidden instructions box (criterion 19, D-028)", () => {
     saved(p);
     render(<Home />);
     fireEvent.click(screen.getByRole("button", { name: "Delete it from your experience" }));
-    expect(within(document.getElementById("field-jobs")!).getByRole("form", { name: "Edit Experience" })).toBeInTheDocument();
+    const jobs = document.getElementById("field-jobs")!;
+    expect(within(jobs).getByRole("form", { name: "Edit Experience" })).toBeInTheDocument();
+    fireEvent.click(within(jobs).getByRole("button", { name: "Cancel" }));
+    expect(within(jobs).queryByRole("form", { name: "Edit Experience" })).toBeNull();
   });
 });
 

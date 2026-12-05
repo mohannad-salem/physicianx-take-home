@@ -1,17 +1,19 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import {
-  applyDraft,
   blankRow,
+  clearDraft,
   draftFor,
+  loadDraft,
+  saveDraft,
   yesNoOptions,
   type Column,
   type Draft,
   type Option,
   type RowSpec,
 } from "@/lib/profile";
-import type { EditResult, Profile } from "@/lib/profile";
+import type { ApplyResult, Profile } from "@/lib/profile";
 
 // One editor for every kind of field. What a value looks like is decided in lib/profile/editors;
 // this only draws the inputs and passes what was typed to applyDraft.
@@ -65,33 +67,45 @@ export function FieldEditor({
 }: {
   profile: Profile;
   spec: RowSpec;
-  onSave: (result: EditResult) => void;
+  /** Applies the draft to the newest profile and says whether it worked. */
+  onSave: (draft: Draft) => ApplyResult;
   /** Present when the field can truly be empty: the explicit answer "None" (D-013). */
   onNone?: () => void;
   onCancel?: () => void;
 }) {
   const e = spec.editor;
   const [draft, setDraft] = useState<Draft>(() => {
+    // Unsaved typing from before a refresh comes back first (criterion 18).
+    const kept = loadDraft(localStorage, spec.id);
+    if (kept !== null) return kept;
     const d = draftFor(profile, spec);
     if ((e.kind === "items" || e.kind === "objects") && Array.isArray(d) && d.length === 0) return [blankRow(e.columns)];
     return d;
   });
+  const latest = useRef(draft);
+  /** Every change is kept in localStorage as it is typed, until saved or cancelled. */
+  const update = (next: Draft | ((d: Draft) => Draft)) => {
+    const value = typeof next === "function" ? next(latest.current) : next;
+    latest.current = value;
+    setDraft(value);
+    saveDraft(localStorage, spec.id, value);
+  };
   const [error, setError] = useState<string | null>(null);
   const id = `edit-${spec.id}`;
 
   function submit(ev: FormEvent) {
     ev.preventDefault();
-    const r = applyDraft(profile, spec, draft);
+    const r = onSave(draft);
     if (!r.ok) {
       setError(r.error);
       return;
     }
     setError(null);
-    onSave(r.result);
+    clearDraft(localStorage, spec.id);
   }
 
   const setRow = (i: number, key: string, v: string) =>
-    setDraft((d) => (d as Record<string, string>[]).map((r, j) => (j === i ? { ...r, [key]: v } : r)));
+    update((d) => (d as Record<string, string>[]).map((r, j) => (j === i ? { ...r, [key]: v } : r)));
 
   let body;
   if (e.kind === "text" || e.kind === "codes") {
@@ -103,13 +117,13 @@ export function FieldEditor({
         type="text"
         placeholder={e.kind === "codes" ? "e.g. NJ, PA, New York" : undefined}
         value={draft as string}
-        onChange={(ev) => setDraft(ev.target.value)}
+        onChange={(ev) => update(ev.target.value)}
       />
     );
   } else if (e.kind === "choice") {
-    body = <Select id={id} label={spec.label} value={(draft as string) || ""} options={[{ value: "", label: "Choose…" }, ...e.options]} onChange={setDraft} />;
+    body = <Select id={id} label={spec.label} value={(draft as string) || ""} options={[{ value: "", label: "Choose…" }, ...e.options]} onChange={update} />;
   } else if (e.kind === "bool") {
-    body = <Select id={id} label={spec.label} value={(draft as string) || ""} options={[{ value: "", label: "Choose…" }, ...yesNoOptions()]} onChange={setDraft} />;
+    body = <Select id={id} label={spec.label} value={(draft as string) || ""} options={[{ value: "", label: "Choose…" }, ...yesNoOptions()]} onChange={update} />;
   } else if (e.kind === "multi") {
     const picked = draft as string[];
     body = (
@@ -120,7 +134,7 @@ export function FieldEditor({
             <input
               type="checkbox"
               checked={picked.includes(o.value)}
-              onChange={(ev) => setDraft(ev.target.checked ? [...picked, o.value] : picked.filter((p) => p !== o.value))}
+              onChange={(ev) => update(ev.target.checked ? [...picked, o.value] : picked.filter((p) => p !== o.value))}
             />
             {o.label}
           </label>
@@ -132,7 +146,7 @@ export function FieldEditor({
     body = (
       <div className="grid gap-2 sm:grid-cols-2">
         {e.columns.map((c) => (
-          <ColumnInput key={c.key} idPrefix={id} col={c} value={rec[c.key] ?? ""} onChange={(v) => setDraft({ ...rec, [c.key]: v })} />
+          <ColumnInput key={c.key} idPrefix={id} col={c} value={rec[c.key] ?? ""} onChange={(v) => update({ ...rec, [c.key]: v })} />
         ))}
       </div>
     );
@@ -146,14 +160,14 @@ export function FieldEditor({
               <ColumnInput key={c.key} idPrefix={`${id}-${i}`} col={c} value={rec[c.key] ?? ""} onChange={(v) => setRow(i, c.key, v)} />
             ))}
             <div>
-              <button type="button" className="pill glass sm" onClick={() => setDraft(rows.filter((_, j) => j !== i))}>
+              <button type="button" className="pill glass sm" onClick={() => update(rows.filter((_, j) => j !== i))}>
                 Remove
               </button>
             </div>
           </div>
         ))}
         <div>
-          <button type="button" className="pill glass sm" onClick={() => setDraft([...rows, blankRow(e.columns)])}>
+          <button type="button" className="pill glass sm" onClick={() => update([...rows, blankRow(e.columns)])}>
             Add another
           </button>
         </div>
@@ -176,12 +190,18 @@ export function FieldEditor({
           Save
         </button>
         {onNone ? (
-          <button type="button" className="pill glass sm" onClick={onNone}>
+          <button type="button" className="pill glass sm" onClick={() => {
+              clearDraft(localStorage, spec.id);
+              onNone();
+            }}>
             None
           </button>
         ) : null}
         {onCancel ? (
-          <button type="button" className="pill glass sm" onClick={onCancel}>
+          <button type="button" className="pill glass sm" onClick={() => {
+              clearDraft(localStorage, spec.id);
+              onCancel();
+            }}>
             Cancel
           </button>
         ) : null}
