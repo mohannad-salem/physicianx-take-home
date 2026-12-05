@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+/* Design tokens from docs/design.md. Dark is the default; light is set by data-theme="light".
+   Components use these variables (through the Tailwind names below), never raw colours. */
+:root {
+  --bg-deep: #0b1020;
+  --bg: #131a2d;
+  --surface: #182139;
+  --surface-2: #1e2943;
+  --ink: #e8ecf5;
+  --muted: #a4aec4;
+  --line: #2a3656;
+  --accent: #3a5aff;
+  --accent-ink: #ffffff;
+  --accent-text: #8fa3ff;
+  --card-border: rgba(80, 110, 255, 0.45);
+  --glass: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --check: #f5b54a;
+  --check-soft: rgba(245, 181, 74, 0.12);
+  --ok: #4ade9a;
+  --ok-soft: rgba(74, 222, 154, 0.12);
+  --missing: #ff8a9a;
+  --missing-soft: rgba(255, 138, 154, 0.1);
+  --ai: #b3a6ff;
+  --ai-soft: rgba(179, 166, 255, 0.12);
+  --glow: radial-gradient(60% 55% at 50% 0%, rgba(58, 90, 255, 0.3), transparent 70%);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg-deep: #e9edf7;
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #f7f8fc;
+  --ink: #131a2d;
+  --muted: #4d5874;
+  --line: #d9dfec;
+  --accent-text: #2b47d9;
+  --card-border: rgba(58, 90, 255, 0.35);
+  --glass: rgba(19, 26, 45, 0.04);
+  --glass-border: rgba(19, 26, 45, 0.35);
+  --check: #8f5a00;
+  --check-soft: #fcf0da;
+  --ok: #147a4a;
+  --ok-soft: #e1f4ea;
+  --missing: #b42335;
+  --missing-soft: #fbe7ea;
+  --ai: #5a45c8;
+  --ai-soft: #eeebfb;
+  --glow: radial-gradient(60% 55% at 50% 0%, rgba(58, 90, 255, 0.1), transparent 70%);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg-deep: var(--bg-deep);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
+  --color-card-border: var(--card-border);
+  --color-glass: var(--glass);
+  --color-glass-border: var(--glass-border);
+  --color-check: var(--check);
+  --color-check-soft: var(--check-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-missing: var(--missing);
+  --color-missing-soft: var(--missing-soft);
+  --color-ai: var(--ai);
+  --color-ai-soft: var(--ai-soft);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --radius-frame: 22px;
+  --radius-group: 18px;
+  --radius-inner: 14px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-deep);
+  color: var(--ink);
+  font: 15px/1.55 var(--font-sans);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+/* Shared pieces from docs/design.md (Components) */
+.pill {
+  border-radius: 999px;
+  min-height: 40px;
+  padding: 8px 20px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.pill.main {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 0;
+}
+.pill.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(8px);
+}
+.pill.sm {
+  min-height: 44px;
+  padding: 5px 14px;
+  font-size: 13px;
+}
+.label-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  background: var(--glass);
+}
+.frame {
+  background: var(--bg) var(--glow) no-repeat;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-frame);
+  min-height: 640px;
+  display: grid;
+  place-items: center;
+  padding: 56px 20px;
+}
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 40px 24px;
+  border: 1px dashed var(--card-border);
+  border-radius: var(--radius-group);
+  background: var(--surface);
+}
+.fine {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 14px;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .frame {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    place-items: start center;
+    padding: 28px 16px 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
