@@ -307,3 +307,12 @@ button {
   border-radius: 999px;
   padding: 3px 10px;
 }
+
+/* "+2" / "−2" next to a job title fades in over 250 ms (docs/design.md, Motion). */
+@keyframes delta-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.delta-in {
+  animation: delta-in 0.25s ease-out;
+}
