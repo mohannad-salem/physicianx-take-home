@@ -6,7 +6,7 @@ import { extractResponse } from "@/lib/ai/extract";
 import { ERROR_COPY } from "@/lib/ai/contract";
 import { AiError } from "@/lib/ai/errors";
 import { stalePendingReason } from "@/lib/ai/pending";
-import { runExperienceFit } from "@/lib/ai/experience-fit";
+import { experienceFitResponse, runExperienceFit } from "@/lib/ai/experience-fit";
 import { standardTerm } from "@/lib/profile";
 import nextConfig from "@/next.config";
 import { cvText, fakeExtractAnswer, fakeGemini } from "../fixtures/ai/fake-gemini";
@@ -194,13 +194,23 @@ describe("4. gemini-3.6-flash, retries on busy, and a plain busy message", () =>
   it("the busy error says Gemini is busy and to try again in a minute, not to check the internet", async () => {
     const { message, how, tag } = ERROR_COPY.gemini_busy;
     expect(`${tag} ${message}`).toMatch(/busy/i);
-    expect(how).toMatch(/try again in a minute/i);
+    expect(`${message} ${how}`).toBe("Gemini is busy right now. Wait a minute, then try again.");
+    expect(tag).toBe("Gemini is busy");
     expect(`${tag} ${message} ${how}`).not.toMatch(/internet|connection/i);
     const body = await extractResponse(txt("cv"), {
       client: () => ({ async generateJson() { throw new AiError("gemini_busy", busy()); } }),
     });
     expect(body).toMatchObject({ ok: false, error: { kind: "gemini_busy", message, how } });
     expect(JSON.stringify(body)).not.toMatch(/503|UNAVAILABLE/);
+  });
+});
+
+describe("4b. both Gemini calls retry, because they share the one client (D-038)", () => {
+  it("experience fit that is still busy comes back as a failure, which the screen shows as 'Experience fit unavailable'", async () => {
+    const body = await experienceFitResponse([{ role: "Hospitalist", organisation: "X", bullets: ["a b c d e f"] }], {
+      client: () => ({ async generateJson() { throw new AiError("gemini_busy"); } }),
+    });
+    expect(body).toMatchObject({ ok: false, error: { kind: "gemini_busy" } });
   });
 });
 

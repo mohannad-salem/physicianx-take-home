@@ -1,14 +1,6 @@
 import type { FitRole } from "../ai/contract";
 import type { Profile } from "../profile/types";
 
-/** The reviewed experience bullets, in order. */
-export function experienceBullets(profile: Profile): string[] {
-  return profile.experience.jobs.items
-    .flatMap((i) => i.value?.bullets ?? [])
-    .map((b) => b.trim())
-    .filter((b) => b.length > 0);
-}
-
 /**
  * The reviewed roles: title, organisation and bullets, in order. The only text the experience-fit
  * call sees. A role with nothing in it is left out.

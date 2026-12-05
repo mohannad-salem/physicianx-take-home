@@ -63,8 +63,8 @@ export const ERROR_COPY: Record<CvErrorKind, { tag: string; message: string; how
   },
   gemini_busy: {
     tag: "Gemini is busy",
-    message: "Gemini is busy right now, so it couldn't read your CV.",
-    how: "Try again in a minute. Your file is still here.",
+    message: "Gemini is busy right now.",
+    how: "Wait a minute, then try again.",
   },
   cannot_reach_gemini: {
     tag: "Can't reach Gemini",
