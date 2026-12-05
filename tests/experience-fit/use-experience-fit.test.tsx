@@ -1,0 +1,180 @@
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useState } from "react";
+import type { ExperienceFitSuccess, FitAdjustment } from "@/lib/ai/contract";
+import { clearAll, type Profile } from "@/lib/profile";
+import { experienceBullets, fingerprint, useExperienceFit, DISMISSED_KEY, FIT_KEY } from "@/lib/experience-fit";
+import { readExpected, toProfile } from "../profile/fixture-profile";
+
+const adj = (value: string, action: "add" | "mark_limited" = "add"): FitAdjustment => ({
+  jobId: "job-004",
+  points: 3,
+  quote: "q",
+  ruleDisagreedWith: "r",
+  change: { field: "skills", action, value },
+});
+
+function resultWith(adjustments: FitAdjustment[]): ExperienceFitSuccess {
+  return { ok: true, perJob: [{ jobId: "job-004", level: "good", quote: "q" }], adjustments };
+}
+
+function rafael(): Profile {
+  return toProfile(readExpected("cv-02-rafael-montes-vega.json"));
+}
+
+function withBullets(p: Profile, bullets: string[]): Profile {
+  const next = structuredClone(p);
+  next.experience.jobs.items[0].value!.bullets = bullets;
+  return next;
+}
+
+function okFetch(r: ExperienceFitSuccess) {
+  return vi.fn(async () => new Response(JSON.stringify(r), { status: 200 })) as unknown as typeof fetch & ReturnType<typeof vi.fn>;
+}
+
+function setup(initial: Profile, fetchImpl: typeof fetch, debounceMs = 20) {
+  return renderHook(
+    ({ p }: { p: Profile }) => {
+      const [profile, setProfile] = useState(p);
+      const fit = useExperienceFit(profile, setProfile, { fetchImpl, debounceMs });
+      return { fit, profile, setProfile };
+    },
+    { initialProps: { p: initial } },
+  );
+}
+
+beforeEach(() => localStorage.clear());
+
+describe("fingerprint", () => {
+  it("is the same for identical text and differs when a bullet changes", () => {
+    const b = experienceBullets(rafael());
+    expect(b.length).toBeGreaterThan(0);
+    expect(fingerprint(b)).toBe(fingerprint([...b]));
+    expect(fingerprint(b)).not.toBe(fingerprint([...b.slice(0, -1), b[b.length - 1] + "!"]));
+  });
+});
+
+describe("useExperienceFit (criterion 33)", () => {
+  it("calls the route right away with only the bullets, showing Updating… until it answers", async () => {
+    const f = okFetch(resultWith([]));
+    const { result } = setup(rafael(), f, 5000);
+    expect(result.current.fit.status).toBe("updating");
+    await waitFor(() => expect(result.current.fit.status).toBe("ready"));
+    expect(f).toHaveBeenCalledTimes(1);
+    const [url, init] = f.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/experience-fit");
+    expect(JSON.parse(init.body as string)).toEqual({ bullets: experienceBullets(rafael()) });
+    expect(localStorage.getItem(FIT_KEY)).not.toBeNull();
+  });
+
+  it("never re-runs for identical text, even after a reload", async () => {
+    const f = okFetch(resultWith([]));
+    const first = setup(rafael(), f);
+    await waitFor(() => expect(first.result.current.fit.status).toBe("ready"));
+    first.unmount();
+    const again = setup(rafael(), f);
+    await waitFor(() => expect(again.result.current.fit.status).toBe("ready"));
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits for typing to stop, then runs once for the last text", async () => {
+    const f = okFetch(resultWith([]));
+    const { result } = setup(rafael(), f, 60);
+    await waitFor(() => expect(result.current.fit.status).toBe("ready"));
+    f.mockClear();
+    const base = result.current.profile;
+    act(() => result.current.setProfile(withBullets(base, ["a"])));
+    act(() => result.current.setProfile(withBullets(base, ["a b"])));
+    act(() => result.current.setProfile(withBullets(base, ["a b c"])));
+    expect(result.current.fit.status).toBe("updating");
+    expect(f).not.toHaveBeenCalled();
+    await waitFor(() => expect(result.current.fit.status).toBe("ready"));
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(JSON.parse((f.mock.calls[0] as [string, RequestInit])[1].body as string)).toEqual({ bullets: ["a b c"] });
+  });
+
+  it("does not call for edits that leave the bullets alone, or when there are no bullets", async () => {
+    const f = okFetch(resultWith([]));
+    const empty = withBullets(rafael(), []);
+    const { result } = setup(empty, f);
+    expect(result.current.fit.status).toBe("idle");
+    expect(f).not.toHaveBeenCalled();
+  });
+});
+
+describe("failure (criterion 36)", () => {
+  it("is unavailable when the route says no, or the network fails, and nothing is saved", async () => {
+    const fail = vi.fn(async () =>
+      new Response(JSON.stringify({ ok: false, error: { kind: "no_key", message: "m", how: "h" } }), { status: 503 }),
+    ) as unknown as typeof fetch;
+    const a = setup(rafael(), fail);
+    await waitFor(() => expect(a.result.current.fit.status).toBe("unavailable"));
+    expect(localStorage.getItem(FIT_KEY)).toBeNull();
+    a.unmount();
+    const down = vi.fn(async () => {
+      throw new TypeError("offline");
+    }) as unknown as typeof fetch;
+    const b = setup(rafael(), down);
+    await waitFor(() => expect(b.result.current.fit.status).toBe("unavailable"));
+  });
+});
+
+describe("Accept and Dismiss (criterion 35)", () => {
+  it("Accept applies the change with origin accepted_ai, once, and the adjustment disappears", async () => {
+    const f = okFetch(resultWith([adj("Telemedicine"), adj("Thoracentesis", "mark_limited")]));
+    const { result } = setup(rafael(), f);
+    await waitFor(() => expect(result.current.fit.adjustments).toHaveLength(2));
+    const a = result.current.fit.adjustments[0];
+    act(() => {
+      result.current.fit.accept(a);
+      result.current.fit.accept(a); // double tap
+    });
+    const items = result.current.profile.skills.skills.items.filter((i) => i.value?.name === "Telemedicine");
+    expect(items).toHaveLength(1);
+    expect(items[0].origin).toBe("accepted_ai");
+    expect(items[0].value?.level).toBe("normal");
+    expect(result.current.fit.adjustments.map((x) => x.change.value)).toEqual(["Thoracentesis"]);
+  });
+
+  it("Accept of mark_limited changes the level of an existing item and leaves others alone", async () => {
+    const p = rafael();
+    const target = p.skills.skills.items[0].value!.name;
+    const f = okFetch(resultWith([adj(target, "mark_limited")]));
+    const { result } = setup(p, f);
+    await waitFor(() => expect(result.current.fit.adjustments).toHaveLength(1));
+    const before = result.current.profile.skills.skills.items.length;
+    act(() => result.current.fit.accept(result.current.fit.adjustments[0]));
+    const items = result.current.profile.skills.skills.items;
+    expect(items).toHaveLength(before);
+    const hit = items.find((i) => i.value?.name === target);
+    expect(hit?.value?.level).toBe("limited");
+    expect(hit?.origin).toBe("accepted_ai");
+    expect(items.filter((i) => i.origin === "accepted_ai")).toHaveLength(1);
+  });
+
+  it("Dismiss hides the change, keeps it hidden across a re-run and a reload, and Start over clears it", async () => {
+    const f = okFetch(resultWith([adj("Telemedicine")]));
+    const { result, unmount } = setup(rafael(), f, 10);
+    await waitFor(() => expect(result.current.fit.adjustments).toHaveLength(1));
+    act(() => result.current.fit.dismiss(result.current.fit.adjustments[0]));
+    expect(result.current.fit.adjustments).toHaveLength(0);
+
+    // The bullets change and the AI runs again, suggesting the same change (differently cased).
+    f.mockImplementation(async () => new Response(JSON.stringify(resultWith([{ ...adj("telemedicine"), points: 4 }])), { status: 200 }));
+    const base = result.current.profile;
+    act(() => result.current.setProfile(withBullets(base, ["new bullet"])));
+    await waitFor(() => expect(f).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(result.current.fit.status).toBe("ready"));
+    expect(result.current.fit.adjustments).toHaveLength(0);
+
+    unmount();
+    const again = setup(rafael(), f, 10);
+    await waitFor(() => expect(again.result.current.fit.status).toBe("ready"));
+    expect(again.result.current.fit.adjustments.map((x) => x.change.value)).not.toContain("Telemedicine");
+
+    clearAll(localStorage);
+    expect(localStorage.getItem(DISMISSED_KEY)).toBeNull();
+    expect(localStorage.getItem(FIT_KEY)).toBeNull();
+  });
+});
+
