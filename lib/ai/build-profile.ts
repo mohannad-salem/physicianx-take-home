@@ -23,6 +23,7 @@ import {
 import { normaliseStateCode } from "../profile/states";
 import { placeCode, readPlaces } from "./regions";
 import { stalePendingReason } from "./pending";
+import { plainReason, splitCombined } from "./plain-words";
 import { textHasQuote } from "./quotes";
 import type { RawExtraction, RawValue } from "./schemas";
 
@@ -37,7 +38,7 @@ const asText = (s: string | null | undefined) => (s ?? "").trim();
 /** The model's own "I'm not sure" sentence, when it gave one. */
 function uncertainReasons(raw: Raw<unknown>): string[] {
   const u = asText(raw.uncertain);
-  return u ? [u] : [];
+  return u ? [plainReason(u)] : [];
 }
 
 interface RewriteInfo {
@@ -120,6 +121,20 @@ function readDate(text: string | null): { value: string | null; reasons: string[
   if (!t || /^(present|current|now|ongoing|today)$/i.test(t)) return { value: null, reasons: [] };
   const r = standardiseDate(t);
   return { value: r.value, reasons: r.reason ? [r.reason] : [] };
+}
+
+/** D-041: does the CV line a board comes from say "awaiting" or "pending"? */
+const saysPending = (source: string | null | undefined) => /\b(?:awaiting|pending)\b/i.test(source ?? "");
+
+/** Criterion 50: a combined item becomes separate items, each keeping the CV line it came from. */
+function splitItems<V extends { name: string }>(items: Raw<V>[] | null): Raw<V>[] | null {
+  if (!items) return items;
+  return items.flatMap((item) => {
+    if (!item.value) return [item];
+    const parts = splitCombined(item.value.name);
+    if (parts.length === 1) return [item];
+    return parts.map((name) => ({ ...item, value: { ...item.value, name }, original: null }) as Raw<V>);
+  });
 }
 
 function toList<R, T>(items: Raw<R>[] | null, build: (raw: Raw<R>, value: R) => Field<T>): ListField<T> {
@@ -243,8 +258,10 @@ export function buildProfile(rawAnswer: RawExtraction, options: BuildOptions = {
   profile.clinical.subspecialty = textField(raw.subspecialty, null, true);
   profile.clinical.boards = toList(raw.boards, (r, v): Field<Board> => {
     const info = rewriteInfo(r, v.board, "board");
-    const stale = v.status === "eligible_exam_pending" ? pendingReasons(info, v.year, r.source) : [];
-    return finish(r, { board: v.board.trim(), specialty: v.specialty.trim(), status: v.status, year: v.year }, info, stale);
+    // D-041: "awaiting" or "pending" on the CV line means the exam was taken, whatever the model read.
+    const status = saysPending(r.source) ? "eligible_exam_pending" : v.status;
+    const stale = status === "eligible_exam_pending" ? pendingReasons(info, v.year, r.source) : [];
+    return finish(r, { board: v.board.trim(), specialty: v.specialty.trim(), status, year: v.year }, info, stale);
   });
 
   // Training
@@ -301,8 +318,8 @@ export function buildProfile(rawAnswer: RawExtraction, options: BuildOptions = {
   profile.eligibility.ecfmgCertified = boolField(raw.ecfmgCertified);
 
   // Skills
-  profile.skills.skills = toList(raw.skills, skillItem("skill"));
-  profile.skills.procedures = toList(raw.procedures, skillItem("procedure"));
+  profile.skills.skills = toList(splitItems(raw.skills), skillItem("skill"));
+  profile.skills.procedures = toList(splitItems(raw.procedures), skillItem("procedure"));
   profile.skills.languages = toList(raw.languages, languageItem);
 
   // Preferences. Earliest start date and open to relocation are never read from a CV.

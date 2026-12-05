@@ -1,6 +1,6 @@
 import { stateName } from "./states";
 import { ROW_SPECS, EMPLOYMENT_TYPES, WORK_AUTHORISATION, BOARD_STATUS, type RowSpec } from "./editors";
-import { fieldState, orderByReach } from "./profile";
+import { fieldState, orderByReach, otherSkillListHasItems } from "./profile";
 import { MATCH_FIELDS, getMatchField } from "./fields";
 import type { Field, FieldState, Group, ListField, Profile } from "./types";
 
@@ -180,7 +180,12 @@ export function rowView(profile: Profile, spec: RowSpec, reach: Record<string, n
 
   if (entry && typeof entry === "object" && "items" in entry) {
     const list = entry as ListField<unknown>;
-    if (list.state === "missing") return base;
+    if (list.state === "missing") {
+      if (otherSkillListHasItems(profile, spec.ref)) {
+        base.text = "None found";
+      }
+      return base;
+    }
     base.chips = list.items.map((item) => ({
       text: describeOne(spec, item.value),
       source: item.origin === "rewritten" && item.state === "from_cv" ? (sourceOf(item) ?? undefined) : undefined,

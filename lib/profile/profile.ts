@@ -48,6 +48,13 @@ function isListField(x: unknown): x is ListField<unknown> {
   return typeof x === "object" && x !== null && "items" in x && Array.isArray((x as ListField<unknown>).items);
 }
 
+/** D-044: skills and procedures count as one for Missing; true when this is one of them and the other has items. */
+export function otherSkillListHasItems(profile: Profile, ref: FieldRef): boolean {
+  if (ref.group !== "skills") return false;
+  const other = ref.key === "skills" ? profile.skills.procedures : ref.key === "procedures" ? profile.skills.skills : null;
+  return !!other && other.state === "answered" && other.items.length > 0;
+}
+
 /**
  * The state of one profile entry. For a list: Missing if never answered, Please check if any item
  * is, else From your CV. A derived value (years in practice) is Missing until it can be worked out.
@@ -58,7 +65,7 @@ export function fieldState(profile: Profile, ref: FieldRef): FieldState {
     return entry ? "from_cv" : "missing";
   }
   if (isListField(entry)) {
-    if (entry.state === "missing") return "missing";
+    if (entry.state === "missing") return otherSkillListHasItems(profile, ref) ? "from_cv" : "missing";
     return entry.items.some((i) => i.state === "check") ? "check" : "from_cv";
   }
   return (entry as Field<unknown>).state;
