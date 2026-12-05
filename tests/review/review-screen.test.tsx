@@ -239,6 +239,7 @@ describe("hidden instructions box (criterion 19, D-028)", () => {
     const { unmount } = render(<Home />);
     const box = screen.getByTestId("instructions-warning");
     expect(box.textContent).toContain("Your CV contains text that looks like instructions to an AI.");
+    expect(box.querySelector("p")!.textContent).toBe("Your CV contains text that looks like instructions to an AI.");
     expect(box.textContent).toContain(quote);
     expect(box.compareDocumentPosition(screen.getByRole("status")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(box).queryByRole("button", { name: "Delete it from your experience" })).toBeNull();
