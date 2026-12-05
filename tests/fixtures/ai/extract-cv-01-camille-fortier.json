@@ -1,0 +1,310 @@
+{
+  "isPhysicianCv": true,
+  "suspectedInstructions": [],
+  "name": {
+    "value": "Camille Fortier",
+    "source": "CAMILLE FORTIER, MD, FRCPC",
+    "original": null,
+    "uncertain": null
+  },
+  "email": {
+    "value": "camille.fortier@example.com",
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "phone": {
+    "value": "+1 (613) 555-0142",
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "currentLocation": {
+    "value": {
+      "city": "Ottawa",
+      "stateOrProvince": "ON",
+      "country": "CA"
+    },
+    "source": "Ottawa, ON, Canada",
+    "original": null,
+    "uncertain": null
+  },
+  "primarySpecialty": {
+    "value": "Cardiology",
+    "source": "Noninvasive Cardiologist",
+    "original": null,
+    "uncertain": null
+  },
+  "subspecialty": {
+    "value": "Noninvasive Cardiology",
+    "source": "Noninvasive Cardiologist",
+    "original": null,
+    "uncertain": null
+  },
+  "boards": [
+    {
+      "value": {
+        "board": "ABIM",
+        "specialty": "Cardiovascular Disease",
+        "status": "certified",
+        "year": 2021
+      },
+      "source": "Diplomate, American Board of Internal Medicine, Cardiovascular Disease, 2021",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "board": "Royal College of Physicians of Canada",
+        "specialty": "Internal Medicine",
+        "status": "certified",
+        "year": 2017
+      },
+      "source": "Fellow of the Royal College of Physicians of Canada, Internal Medicine, 2017",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "board": "Royal College of Physicians of Canada",
+        "specialty": "Cardiology",
+        "status": "certified",
+        "year": 2020
+      },
+      "source": "Fellow of the Royal College of Physicians of Canada, Cardiology, 2020",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "board": "National Board of Echocardiography",
+        "specialty": "ASCeXAM",
+        "status": "certified",
+        "year": 2021
+      },
+      "source": "National Board of Echocardiography, ASCeXAM, 2021",
+      "original": null,
+      "uncertain": null
+    }
+  ],
+  "medicalDegree": {
+    "value": {
+      "school": "Northhaven Faculty of Medicine, Ottawa, ON",
+      "year": 2014
+    },
+    "source": "Doctor of Medicine August 2010 - May 2014",
+    "original": null,
+    "uncertain": null
+  },
+  "residency": {
+    "value": {
+      "program": "Rivergate University Hospital, Ottawa, ON",
+      "specialty": "Internal Medicine",
+      "start": "July 2014",
+      "end": "June 2017"
+    },
+    "source": "Residency, Internal Medicine July 2014 - June 2017",
+    "original": null,
+    "uncertain": null
+  },
+  "fellowships": {
+    "value": [
+      {
+        "specialty": "Cardiology",
+        "start": "July 2017",
+        "end": "June 2020"
+      },
+      {
+        "specialty": "Echocardiography (advanced)",
+        "start": "July 2020",
+        "end": "June 2021"
+      }
+    ],
+    "source": "Fellowship, Cardiology July 2017 - June 2020",
+    "original": null,
+    "uncertain": null
+  },
+  "inTraining": {
+    "value": {
+      "inTraining": false,
+      "pgyLevel": null,
+      "expectedFinish": null
+    },
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "experienceJobs": [
+    {
+      "value": {
+        "role": "Staff Cardiologist, Division of Cardiology",
+        "organisation": "Rivergate University Hospital, Ottawa, ON",
+        "start": "July 2021",
+        "end": null,
+        "bullets": [
+          "Outpatient and inpatient noninvasive cardiology, including consults and longitudinal clinic.",
+          "Interpretation of transthoracic, transesophageal, and stress echocardiography.",
+          "Weekly teaching of internal medicine residents and cardiology fellows.",
+          "Participated in the hospital outpatient heart-failure pathway redesign, 2023-2024."
+        ]
+      },
+      "source": "Staff Cardiologist, Division of Cardiology July 2021 - Present",
+      "original": null,
+      "uncertain": null
+    }
+  ],
+  "licences": [
+    {
+      "value": {
+        "state": "ON",
+        "status": "active"
+      },
+      "source": "College of Physicians and Surgeons of Ontario, independent practice, active (number available on request)",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "state": "NY",
+        "status": "active"
+      },
+      "source": "New York State physician license, active (number available on request)",
+      "original": null,
+      "uncertain": null
+    }
+  ],
+  "citizenship": {
+    "value": "Canada",
+    "source": "Canadian citizen",
+    "original": null,
+    "uncertain": null
+  },
+  "workAuthorisation": {
+    "value": "tn",
+    "source": "eligible to work in the United States under TN status",
+    "original": "TN status",
+    "uncertain": null
+  },
+  "ecfmgCertified": {
+    "value": null,
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "skills": [
+    {
+      "value": {
+        "name": "transthoracic echocardiography",
+        "level": "normal"
+      },
+      "source": "Transthoracic echocardiography (level III)",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "transesophageal echocardiography",
+        "level": "normal"
+      },
+      "source": "Transesophageal echocardiography",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "stress echocardiography",
+        "level": "normal"
+      },
+      "source": "Stress echocardiography and exercise stress testing",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "stress testing",
+        "level": "normal"
+      },
+      "source": "Stress echocardiography and exercise stress testing",
+      "original": "exercise stress testing",
+      "uncertain": null
+    }
+  ],
+  "procedures": [
+    {
+      "value": {
+        "name": "cardioversion",
+        "level": "normal"
+      },
+      "source": "Direct-current cardioversion",
+      "original": "Direct-current cardioversion",
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "temporary transvenous pacemaker insertion",
+        "level": "normal"
+      },
+      "source": "Temporary transvenous pacemaker insertion",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "diagnostic cardiac catheterization",
+        "level": "limited"
+      },
+      "source": "Diagnostic cardiac catheterization (limited, fellowship exposure only; not a current practice focus)",
+      "original": null,
+      "uncertain": null
+    }
+  ],
+  "languages": [
+    {
+      "value": {
+        "name": "English",
+        "fluency": "fluent",
+        "nameWording": null,
+        "fluencyWording": null
+      },
+      "source": "English, fluent",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "French",
+        "fluency": "fluent",
+        "nameWording": null,
+        "fluencyWording": null
+      },
+      "source": "French, fluent",
+      "original": null,
+      "uncertain": null
+    }
+  ],
+  "preferredStates": {
+    "value": [
+      "New York",
+      "Massachusetts",
+      "Ontario"
+    ],
+    "source": "New York, Massachusetts, Ontario",
+    "original": null,
+    "uncertain": null
+  },
+  "employmentTypes": {
+    "value": [
+      "full_time",
+      "locum_tenens"
+    ],
+    "source": "Seeking a full-time or locum cardiology role",
+    "original": null,
+    "uncertain": null
+  },
+  "openToRuralOrUnderserved": {
+    "value": null,
+    "source": null,
+    "original": null,
+    "uncertain": null
+  }
+}

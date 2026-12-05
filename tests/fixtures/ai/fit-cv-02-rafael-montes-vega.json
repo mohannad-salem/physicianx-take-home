@@ -1,0 +1,65 @@
+{
+  "perJob": [
+    {
+      "jobId": "job-001",
+      "level": "none",
+      "quote": null
+    },
+    {
+      "jobId": "job-002",
+      "level": "none",
+      "quote": null
+    },
+    {
+      "jobId": "job-003",
+      "level": "none",
+      "quote": null
+    },
+    {
+      "jobId": "job-004",
+      "level": "good",
+      "quote": "~ census 14-18, nights mix"
+    },
+    {
+      "jobId": "job-005",
+      "level": "none",
+      "quote": null
+    },
+    {
+      "jobId": "job-006",
+      "level": "none",
+      "quote": null
+    },
+    {
+      "jobId": "job-007",
+      "level": "none",
+      "quote": null
+    },
+    {
+      "jobId": "job-008",
+      "level": "none",
+      "quote": null
+    },
+    {
+      "jobId": "job-009",
+      "level": "none",
+      "quote": null
+    },
+    {
+      "jobId": "job-010",
+      "level": "none",
+      "quote": null
+    },
+    {
+      "jobId": "job-011",
+      "level": "none",
+      "quote": null
+    },
+    {
+      "jobId": "job-012",
+      "level": "none",
+      "quote": null
+    }
+  ],
+  "adjustments": []
+}

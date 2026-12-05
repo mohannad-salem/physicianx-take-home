@@ -1,0 +1,245 @@
+{
+  "isPhysicianCv": true,
+  "suspectedInstructions": [],
+  "name": {
+    "value": "Jordan Brooks",
+    "source": "Jordan Brooks, MD",
+    "original": null,
+    "uncertain": null
+  },
+  "email": {
+    "value": null,
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "phone": {
+    "value": "(216) 555-0194",
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "currentLocation": {
+    "value": {
+      "city": "Cleveland",
+      "stateOrProvince": "OH",
+      "country": "US"
+    },
+    "source": "Cleveland, OH",
+    "original": null,
+    "uncertain": null
+  },
+  "primarySpecialty": {
+    "value": "Emergency Medicine",
+    "source": "Emergency Medicine Residency",
+    "original": null,
+    "uncertain": null
+  },
+  "subspecialty": {
+    "value": "none",
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "boards": [
+    {
+      "value": {
+        "board": "ABEM",
+        "specialty": "Emergency Medicine",
+        "status": "in_training",
+        "year": null
+      },
+      "source": "Current: PGY-3",
+      "original": null,
+      "uncertain": "You're in residency, so we set your board status to in training."
+    }
+  ],
+  "medicalDegree": {
+    "value": {
+      "school": "Scioto College of Medicine, Columbus, OH",
+      "year": 2024
+    },
+    "source": "M.D., 2024",
+    "original": null,
+    "uncertain": null
+  },
+  "residency": {
+    "value": {
+      "program": "Larkspur Health System, Cleveland, OH",
+      "specialty": "Emergency Medicine",
+      "start": "July 2024",
+      "end": "June 2027"
+    },
+    "source": "July 2024 - June 2027",
+    "original": null,
+    "uncertain": null
+  },
+  "fellowships": {
+    "value": [],
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "inTraining": {
+    "value": {
+      "inTraining": true,
+      "pgyLevel": 3,
+      "expectedFinish": "June 2027"
+    },
+    "source": "Current: PGY-3",
+    "original": null,
+    "uncertain": null
+  },
+  "experienceJobs": [
+    {
+      "value": {
+        "role": "Resident Physician, Emergency Department",
+        "organisation": "Larkspur Health System",
+        "start": "July 2024",
+        "end": null,
+        "bullets": [
+          "shifts on trauma and medical",
+          "some teaching of students",
+          "QI project (in progress)"
+        ]
+      },
+      "source": "Resident Physician, Emergency Department",
+      "original": null,
+      "uncertain": null
+    }
+  ],
+  "licences": null,
+  "citizenship": {
+    "value": null,
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "workAuthorisation": {
+    "value": null,
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "ecfmgCertified": {
+    "value": null,
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "skills": [
+    {
+      "value": {
+        "name": "leadership",
+        "level": "normal"
+      },
+      "source": null,
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "communication",
+        "level": "normal"
+      },
+      "source": null,
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "trauma",
+        "level": "normal"
+      },
+      "source": null,
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "ultrasound",
+        "level": "normal"
+      },
+      "source": "US",
+      "original": "US",
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "airway management",
+        "level": "normal"
+      },
+      "source": "airway",
+      "original": "airway",
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "teamwork",
+        "level": "normal"
+      },
+      "source": null,
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "teaching",
+        "level": "normal"
+      },
+      "source": null,
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "critical thinking",
+        "level": "normal"
+      },
+      "source": null,
+      "original": null,
+      "uncertain": null
+    }
+  ],
+  "procedures": [
+    {
+      "value": {
+        "name": "FAST exam",
+        "level": "normal"
+      },
+      "source": "FAST",
+      "original": "FAST",
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "procedural sedation",
+        "level": "normal"
+      },
+      "source": null,
+      "original": null,
+      "uncertain": null
+    }
+  ],
+  "languages": null,
+  "preferredStates": {
+    "value": [
+      "Northeast"
+    ],
+    "source": "Open to the Northeast maybe. Still deciding.",
+    "original": null,
+    "uncertain": null
+  },
+  "employmentTypes": {
+    "value": null,
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "openToRuralOrUnderserved": {
+    "value": null,
+    "source": null,
+    "original": null,
+    "uncertain": null
+  }
+}
