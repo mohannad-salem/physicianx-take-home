@@ -62,6 +62,20 @@ export function canonicalTerm(term: string, entries: readonly SynonymEntry[] = S
   return hit ? normaliseTerm(hit.term) : n;
 }
 
+/**
+ * The standard term (the entry's `term`) when `wording` is one of the wordings of a pair of this
+ * kind, or null when it is in no pair. The standard term itself comes back as itself.
+ */
+export function standardTerm(
+  kind: SynonymKind,
+  wording: string,
+  entries: readonly SynonymEntry[] = SYNONYMS,
+): string | null {
+  const n = normaliseTerm(wording);
+  const hit = groupsFor([kind], entries).find((e) => wordings(e).includes(n));
+  return hit ? hit.term : null;
+}
+
 export interface RewriteVerdict {
   state: "from_cv" | "check";
   reason?: string;

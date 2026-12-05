@@ -8,6 +8,7 @@ export type CvErrorKind =
   | "not_a_physician_cv"
   | "no_key"
   | "free_limit"
+  | "gemini_busy"
   | "cannot_reach_gemini"
   | "incomplete_answer";
 

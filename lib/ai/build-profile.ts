@@ -18,9 +18,11 @@ import {
   type Residency,
   type Skill,
   type SynonymKind,
+  standardTerm,
 } from "../profile";
 import { normaliseStateCode } from "../profile/states";
 import { placeCode, readPlaces } from "./regions";
+import { stalePendingReason } from "./pending";
 import { textHasQuote } from "./quotes";
 import type { RawExtraction, RawValue } from "./schemas";
 
@@ -125,15 +127,38 @@ function toList<R, T>(items: Raw<R>[] | null, build: (raw: Raw<R>, value: R) => 
   return built.length > 0 ? { state: "answered", items: built } : missingList();
 }
 
+/**
+ * The standard term for the CV's wording, when that wording is in a pair of this kind in the
+ * synonym file, whatever wording the model chose ("CVC" read as "central venous catheterization"
+ * still ends up "central venous catheter"). The CV's wording is the model's "original", or the
+ * name itself when the model kept the CV's words.
+ */
+function standardise(
+  kind: SynonymKind,
+  raw: Raw<unknown>,
+  name: string,
+): { name: string; raw: Raw<unknown> } {
+  const wording = asText(raw.original) || name;
+  const term = standardTerm(kind, wording);
+  if (!term) return { name, raw };
+  if (normaliseTerm(term) === normaliseTerm(wording)) return { name: term, raw: { ...raw, original: null } };
+  return { name: term, raw: { ...raw, original: wording } };
+}
+
 function skillItem(kind: "skill" | "procedure") {
-  return (raw: Raw<{ name: string; level: "normal" | "limited" }>, v: { name: string; level: "normal" | "limited" }): Field<Skill> => {
-    const name = v.name.trim();
+  return (rawIn: Raw<{ name: string; level: "normal" | "limited" }>, v: { name: string; level: "normal" | "limited" }): Field<Skill> => {
+    const std = standardise(kind, rawIn, v.name.trim());
+    const raw = std.raw as typeof rawIn;
+    const name = std.name;
     const info = rewriteInfo(raw, name, kind);
     return finish(raw, { name, level: v.level }, info, inferredReasons(raw, name, info));
   };
 }
 
-function languageItem(raw: Raw<RawLanguage>, v: RawLanguage): Field<Language> {
+function languageItem(raw: Raw<RawLanguage>, vIn: RawLanguage): Field<Language> {
+  const wordingIn = asText(vIn.nameWording) || vIn.name.trim();
+  const term = standardTerm("language", wordingIn);
+  const v: RawLanguage = term ? { ...vIn, name: term, nameWording: wordingIn } : vIn;
   const nameWording = asText(v.nameWording);
   const fluencyWording = asText(v.fluencyWording);
   const uncertain = uncertainReasons(raw);
@@ -175,7 +200,20 @@ export interface BuildOptions {
   cvText?: string;
 }
 
+function dayOf(today: Date | string): Date {
+  if (today instanceof Date) return new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+  const [y, m, d] = today.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
 export function buildProfile(rawAnswer: RawExtraction, options: BuildOptions = {}): Profile {
+  const today = dayOf(options.today ?? new Date());
+  // The code's own reason for a long-pending item, unless the field is already Please check.
+  const pendingReasons = (info: RewriteInfo, year: number | null, source: string | null | undefined): string[] => {
+    if (info.reasons.length > 0) return [];
+    const reason = stalePendingReason(year, source, today);
+    return reason ? [reason] : [];
+  };
   // For a .txt, a source line that isn't in the CV counts as no source at all, before any state is
   // set, so a made-up line can't make an inferred value quiet (D-022, D-023).
   const raw = options.cvText === undefined ? rawAnswer : nullUnverifiedSources(structuredClone(rawAnswer), options.cvText);
@@ -203,9 +241,11 @@ export function buildProfile(rawAnswer: RawExtraction, options: BuildOptions = {
   // Clinical
   profile.clinical.primarySpecialty = textField(raw.primarySpecialty);
   profile.clinical.subspecialty = textField(raw.subspecialty, null, true);
-  profile.clinical.boards = toList(raw.boards, (r, v): Field<Board> =>
-    finish(r, { board: v.board.trim(), specialty: v.specialty.trim(), status: v.status, year: v.year }, rewriteInfo(r, v.board, "board")),
-  );
+  profile.clinical.boards = toList(raw.boards, (r, v): Field<Board> => {
+    const info = rewriteInfo(r, v.board, "board");
+    const stale = v.status === "eligible_exam_pending" ? pendingReasons(info, v.year, r.source) : [];
+    return finish(r, { board: v.board.trim(), specialty: v.specialty.trim(), status: v.status, year: v.year }, info, stale);
+  });
 
   // Training
   if (raw.medicalDegree.value) {
@@ -246,7 +286,9 @@ export function buildProfile(rawAnswer: RawExtraction, options: BuildOptions = {
   // Eligibility. Licences I could get is never read from a CV: it starts Missing (criterion 9).
   profile.eligibility.licences = toList(raw.licences, (r, v): Field<Licence> => {
     const state = normaliseStateCode(v.state) ?? placeCode(v.state) ?? v.state.trim().toUpperCase();
-    return finish(r, { state, status: v.status }, rewriteInfo(r, state, null, sameState));
+    const info = rewriteInfo(r, state, null, sameState);
+    const stale = v.status === "pending" ? pendingReasons(info, null, r.source) : [];
+    return finish(r, { state, status: v.status }, info, stale);
   });
   profile.eligibility.citizenship = textField(raw.citizenship);
   if (raw.workAuthorisation.value) {

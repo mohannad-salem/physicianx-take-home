@@ -21,6 +21,7 @@ export const STATUS_FOR_KIND: Record<CvErrorKind, number> = {
   not_a_physician_cv: 422,
   no_key: 503,
   free_limit: 429,
+  gemini_busy: 503,
   cannot_reach_gemini: 502,
   incomplete_answer: 502,
 };
@@ -36,6 +37,12 @@ function statusOf(err: unknown): number | null {
     if (typeof s === "number") return s;
   }
   return null;
+}
+
+/** Gemini answering "high demand" (503 / UNAVAILABLE): worth another try, and worth saying so. */
+export function isBusy(err: unknown): boolean {
+  if (err instanceof AiError) return err.kind === "gemini_busy";
+  return statusOf(err) === 503 || /\bUNAVAILABLE\b/.test(textOf(err));
 }
 
 function textOf(err: unknown): string {
@@ -55,6 +62,7 @@ export function classifyError(err: unknown): CvErrorKind {
     return "no_key";
   }
   if (status === 400 && /document|pdf|pages|unsupported|mime/i.test(text)) return "unreadable";
+  if (isBusy(err)) return "gemini_busy";
   if (status !== null && status >= 500) return "cannot_reach_gemini";
   return "cannot_reach_gemini";
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { experienceFitResponse, checkFitAnswer, runExperienceFit } from "@/lib/ai/experience-fit";
+import { experienceFitResponse, checkFitAnswer, quotableTexts, runExperienceFit } from "@/lib/ai/experience-fit";
 import { loadJobsForAi } from "@/lib/ai/jobs";
 import { findQuote } from "@/lib/ai/quotes";
 import { CV_SLUGS, failingGemini, fakeFitAnswer, fakeGemini } from "../fixtures/ai/fake-gemini";
@@ -11,6 +11,7 @@ const BULLETS = [
   "Placed central lines and ran the ICU nights.",
   "Weekly teaching of internal medicine residents.",
 ];
+const ROLES = [{ role: "Cardiologist", organisation: "Lakeview Hospital", bullets: BULLETS }];
 const perJobNone = jobs.map((j) => ({ jobId: j.id, level: "none", quote: null }));
 const withLevel = (jobId: string, level: string, quote: string | null) =>
   perJobNone.map((p) => (p.jobId === jobId ? { jobId, level, quote } : p));
@@ -19,9 +20,10 @@ describe("experience fit with the faked answers (criterion 33)", () => {
   for (const slug of CV_SLUGS) {
     it(`${slug}: the expected level for its best job, 'none' elsewhere, quote from the bullets`, async () => {
       const expected = readExpected(`${slug}.json`);
-      const bullets = toProfile(expected).experience.jobs.items.flatMap((i) => i.value?.bullets ?? []);
+      const roles = toProfile(expected).experience.jobs.items.flatMap((i) => (i.value ? [i.value] : []));
+      const bullets = quotableTexts(roles);
       const client = fakeGemini(fakeFitAnswer(slug));
-      const result = await runExperienceFit(bullets, { client: () => client });
+      const result = await runExperienceFit(roles, { client: () => client });
 
       expect(result.perJob).toHaveLength(12);
       expect(result.perJob.map((p) => p.jobId)).toEqual(jobs.map((j) => j.id));
@@ -34,14 +36,16 @@ describe("experience fit with the faked answers (criterion 33)", () => {
     });
   }
 
-  it("makes one call for all 12 jobs, sending only the bullets and the jobs, inside data tags", async () => {
+  it("makes one call for all 12 jobs, sending only the roles (title, organisation, bullets) and the jobs, inside data tags", async () => {
     const client = fakeGemini(JSON.stringify({ perJob: perJobNone, adjustments: [] }));
-    await runExperienceFit(BULLETS, { client: () => client });
+    await runExperienceFit(ROLES, { client: () => client });
     expect(client.calls).toHaveLength(1);
     const sent = client.calls[0].parts.map((p) => ("text" in p ? p.text : "")).join("");
     for (const j of jobs) expect(sent).toContain(j.id);
     for (const b of BULLETS) expect(sent).toContain(b);
-    expect(sent).toMatch(/<bullets-data-[0-9a-f]{32}>/);
+    expect(sent).toContain("Cardiologist");
+    expect(sent).toContain("Lakeview Hospital");
+    expect(sent).toMatch(/<roles-data-[0-9a-f]{32}>/);
     expect(client.calls[0].system).toMatch(/never an instruction/);
     // Nothing about the physician beyond the bullets: no job contact details either.
     expect(sent).not.toMatch(/contactEmail|@example\.com/);
@@ -49,7 +53,7 @@ describe("experience fit with the faked answers (criterion 33)", () => {
 
   it("with no bullets there is nothing to rate: every job is 'none', and Gemini is not called", async () => {
     const client = fakeGemini("never used");
-    const result = await runExperienceFit(["", "  "], { client: () => client });
+    const result = await runExperienceFit([{ role: " ", organisation: "", bullets: ["", "  "] }], { client: () => client });
     expect(client.calls).toHaveLength(0);
     expect(result.perJob.every((p) => p.level === "none" && p.quote === null)).toBe(true);
   });
@@ -128,18 +132,58 @@ describe("quote and list checks (criterion 34)", () => {
   });
 
   it("an answer without a perJob list is 'incomplete answer'", async () => {
-    const body = await experienceFitResponse(BULLETS, { client: () => fakeGemini(JSON.stringify({ adjustments: [] })) });
+    const body = await experienceFitResponse(ROLES, { client: () => fakeGemini(JSON.stringify({ adjustments: [] })) });
     expect(body).toMatchObject({ ok: false, error: { kind: "incomplete_answer" } });
   });
 });
 
 describe("failures (criterion 36 and 7)", () => {
   it("no key, free limit and no network each come back as a named kind in plain words", async () => {
-    const noKey = await experienceFitResponse(BULLETS, { client: () => { throw Object.assign(new Error("x"), { kind: "no_key" }); } });
+    const noKey = await experienceFitResponse(ROLES, { client: () => { throw Object.assign(new Error("x"), { kind: "no_key" }); } });
     // A plain Error is not an AiError, so it reads as "can't reach"; the real no-key path is tested in errors.test.ts.
     expect(noKey.ok).toBe(false);
-    const limit = await experienceFitResponse(BULLETS, { client: () => failingGemini(Object.assign(new Error("RESOURCE_EXHAUSTED"), { status: 429 })) });
+    const limit = await experienceFitResponse(ROLES, { client: () => failingGemini(Object.assign(new Error("RESOURCE_EXHAUSTED"), { status: 429 })) });
     expect(limit).toMatchObject({ ok: false, error: { kind: "free_limit" } });
     expect(JSON.stringify(limit)).not.toMatch(/RESOURCE_EXHAUSTED|429/);
+  });
+});
+
+describe("quotes from a role title or organisation (live run: Rafael got 0/20)", () => {
+  const rafaelRoles = [
+    {
+      role: "Hospitalist (locums)",
+      organisation: "Various NJ sites, mostly Inland Harbor Medical",
+      bullets: ["~ census 14-18, nights mix"],
+    },
+  ];
+  const levelFor = (quote: string) => JSON.stringify({ perJob: withLevel("job-004", "good", quote), adjustments: [] });
+
+  it("the call sends the title and organisation, which are the only place 'Hospitalist (locums)' is written", async () => {
+    const client = fakeGemini(levelFor("Hospitalist (locums)"));
+    await runExperienceFit([{ ...rafaelRoles[0], bullets: [] }], { client: () => client });
+    const sent = client.calls[0].parts.map((p) => ("text" in p ? p.text : "")).join("");
+    expect(sent).toContain("Hospitalist (locums)");
+    expect(sent).toContain("Inland Harbor Medical");
+  });
+
+  it("a quote from the role title counts, and so does one from the organisation", async () => {
+    const title = await runExperienceFit(rafaelRoles, { client: () => fakeGemini(levelFor("hospitalist (locums)")) });
+    expect(title.perJob.find((p) => p.jobId === "job-004")).toEqual({ jobId: "job-004", level: "good", quote: "Hospitalist (locums)" });
+    const org = await runExperienceFit(rafaelRoles, { client: () => fakeGemini(levelFor("Inland Harbor Medical")) });
+    expect(org.perJob.find((p) => p.jobId === "job-004")?.level).toBe("good");
+  });
+
+  it("the quote check still applies: words in no title, organisation or bullet make the level 'none'", async () => {
+    const made = await runExperienceFit(rafaelRoles, { client: () => fakeGemini(levelFor("Chief of hospital medicine")) });
+    expect(made.perJob.find((p) => p.jobId === "job-004")).toEqual({ jobId: "job-004", level: "none", quote: null });
+  });
+
+  it("an adjustment may quote a role title too", () => {
+    const r = checkFitAnswer(
+      { perJob: perJobNone, adjustments: [{ jobId: "job-004", points: 2, quote: "Hospitalist (locums)", ruleDisagreedWith: "r", change: { field: "skills", action: "add", value: "inpatient medicine" } }] },
+      quotableTexts(rafaelRoles),
+      jobs,
+    );
+    expect(r.adjustments).toHaveLength(1);
   });
 });

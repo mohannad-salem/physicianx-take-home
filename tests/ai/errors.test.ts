@@ -44,7 +44,8 @@ describe("the eight error kinds (criteria 5, 6, D-030)", () => {
     ["a 429", new ApiError({ message: "RESOURCE_EXHAUSTED: quota", status: 429 }), "free_limit"],
     ["a bad key", new ApiError({ message: "API key not valid. Please pass a valid API key.", status: 400 }), "no_key"],
     ["a refused key", new ApiError({ message: "PERMISSION_DENIED", status: 403 }), "no_key"],
-    ["a server error", new ApiError({ message: "overloaded", status: 503 }), "cannot_reach_gemini"],
+    ["a busy answer (503)", new ApiError({ message: "UNAVAILABLE: high demand", status: 503 }), "gemini_busy"],
+    ["a server error", new ApiError({ message: "internal", status: 500 }), "cannot_reach_gemini"],
     ["no network", Object.assign(new TypeError("fetch failed"), { cause: { code: "ENOTFOUND" } }), "cannot_reach_gemini"],
     ["something unknown", new Error("boom"), "cannot_reach_gemini"],
   ];

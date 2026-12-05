@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import type { ExperienceFitSuccess, FitAdjustment } from "@/lib/ai/contract";
 import { clearAll, type Profile } from "@/lib/profile";
-import { experienceBullets, fingerprint, useExperienceFit, DISMISSED_KEY, FIT_KEY } from "@/lib/experience-fit";
+import { experienceRoles, fingerprint, useExperienceFit, DISMISSED_KEY, FIT_KEY } from "@/lib/experience-fit";
 import { readExpected, toProfile } from "../profile/fixture-profile";
 
 const adj = (value: string, action: "add" | "mark_limited" = "add"): FitAdjustment => ({
@@ -46,16 +46,23 @@ function setup(initial: Profile, fetchImpl: typeof fetch, debounceMs = 20) {
 beforeEach(() => localStorage.clear());
 
 describe("fingerprint", () => {
-  it("is the same for identical text and differs when a bullet changes", () => {
-    const b = experienceBullets(rafael());
-    expect(b.length).toBeGreaterThan(0);
-    expect(fingerprint(b)).toBe(fingerprint([...b]));
-    expect(fingerprint(b)).not.toBe(fingerprint([...b.slice(0, -1), b[b.length - 1] + "!"]));
+  it("is the same for identical text and differs when a bullet, a title or an organisation changes", () => {
+    const r = experienceRoles(rafael());
+    expect(r.length).toBeGreaterThan(0);
+    expect(fingerprint(r)).toBe(fingerprint(structuredClone(r)));
+    const changed = (edit: (c: typeof r) => void) => {
+      const c = structuredClone(r);
+      edit(c);
+      return fingerprint(c);
+    };
+    expect(fingerprint(r)).not.toBe(changed((c) => (c[0].bullets[0] += "!")));
+    expect(fingerprint(r)).not.toBe(changed((c) => (c[0].role += "!")));
+    expect(fingerprint(r)).not.toBe(changed((c) => (c[0].organisation += "!")));
   });
 });
 
 describe("useExperienceFit (criterion 33)", () => {
-  it("calls the route right away with only the bullets, showing Updating… until it answers", async () => {
+  it("calls the route right away with only the roles (title, organisation, bullets), showing Updating… until it answers", async () => {
     const f = okFetch(resultWith([]));
     const { result } = setup(rafael(), f, 5000);
     expect(result.current.fit.status).toBe("updating");
@@ -63,7 +70,8 @@ describe("useExperienceFit (criterion 33)", () => {
     expect(f).toHaveBeenCalledTimes(1);
     const [url, init] = f.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("/api/experience-fit");
-    expect(JSON.parse(init.body as string)).toEqual({ bullets: experienceBullets(rafael()) });
+    expect(JSON.parse(init.body as string)).toEqual({ roles: experienceRoles(rafael()) });
+    expect(experienceRoles(rafael())[0]).toMatchObject({ role: "Hospitalist (locums)" });
     expect(localStorage.getItem(FIT_KEY)).not.toBeNull();
   });
 
@@ -90,12 +98,13 @@ describe("useExperienceFit (criterion 33)", () => {
     expect(f).not.toHaveBeenCalled();
     await waitFor(() => expect(result.current.fit.status).toBe("ready"));
     expect(f).toHaveBeenCalledTimes(1);
-    expect(JSON.parse((f.mock.calls[0] as [string, RequestInit])[1].body as string)).toEqual({ bullets: ["a b c"] });
+    expect(JSON.parse((f.mock.calls[0] as [string, RequestInit])[1].body as string)).toEqual({ roles: experienceRoles(withBullets(base, ["a b c"])) });
   });
 
-  it("does not call for edits that leave the bullets alone, or when there are no bullets", async () => {
+  it("does not call when there are no roles", async () => {
     const f = okFetch(resultWith([]));
-    const empty = withBullets(rafael(), []);
+    const empty = structuredClone(rafael());
+    empty.experience.jobs.items = [];
     const { result } = setup(empty, f);
     expect(result.current.fit.status).toBe("idle");
     expect(f).not.toHaveBeenCalled();
