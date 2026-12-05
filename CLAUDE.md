@@ -30,6 +30,7 @@ Runs locally only; no deploy. Full reasons in docs/decisions.md (D-002, D-015, D
 - Test: `npm test` (runs `vitest run`)
 - Type check: `npm run typecheck` (runs `tsc --noEmit`)
 - Lint: `npm run lint`
+- On Windows PowerShell, use `npm.cmd` instead of `npm` (for example `npm.cmd run dev`).
 
 ## Conventions
 

@@ -33,7 +33,7 @@ Follows docs/design.md, docs/mockups/upload-states.html (upload) and docs/mockup
 16. The summary shows "N to check" and "N missing" and one quiet sentence. "Next to check" scrolls to the next unanswered field, ordered by how many of the 12 jobs have a rule that reads it, ties in group order, and gives it a soft amber ring.
 17. Each Please check field has two answer buttons fitted to the question ("That's right" / "Change", "Still pending" / "It's active now"). Answering makes it quiet and lowers the count.
 18. Every edit is saved to localStorage at once. A refresh or Back keeps everything typed.
-19. If extraction found text that looks like instructions to the AI, the warning box from D-028 appears above the summary with the quoted text, a link to the bullet when it is in one, and "Got it". After "Got it" it stays closed, including after a refresh. (Provisional.)
+19. If extraction found text that looks like instructions to the AI, the warning box from D-028 appears above the summary with the sentence "Your CV contains text that looks like instructions to an AI." (nothing more), the quoted text, "Delete it from your experience if it isn't yours" as a link to the bullet when it is in one, and "Got it". After "Got it" it stays closed, including after a refresh.
 20. "Start over" asks for confirmation in place ("This clears your profile from this browser. Start over?" / "Clear and start over" / "Keep my profile"), then clears the profile, experience-fit results and dismissals, and returns to the upload screen.
 
 ### Locked matches (D-013)
@@ -69,6 +69,9 @@ Follows docs/design.md, docs/mockups/upload-states.html (upload) and docs/mockup
 38. field_corrected fires when an edit changes a value, with the field and its state before the edit.
 39. match_opened fires when a job card or blocked row is opened, with the job, its %, place, group, seconds since upload, number of edits, jobs per group, top %, and unchecked fields left.
 40. All three go through the one track() in lib/analytics. No CV text, name, email, phone or file name is ever in an event.
+
+### README (brief deliverable, D-016)
+52. The README runs the app in 3 commands or fewer: install (`npm install`), copy `.env.example` to `.env.local` and add a Gemini key, start (`npm run dev`). It has one line saying that on Windows PowerShell, `npm.cmd` is used instead of `npm`.
 
 ### Tests (D-016)
 41. Tests use faked AI answers for the 3 CVs from tests/fixtures/ and never need a key or the network. They cover criteria 10 to 13, 25 to 28 (including every file in tests/fixtures/expected/), 34 and 35, 42 to 49, 51, and the three brief checks: Rafael's best fit is job-004, Camille isn't credited for interventional cardiology, Jordan's "US" is ultrasound.
