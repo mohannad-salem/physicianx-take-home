@@ -1,0 +1,55 @@
+{
+  "_notes": [
+    "Hand-checked job corrections (D-007). starter-pack/jobs.json is never edited; lib/matching applies these on top of it.",
+    "change keys: licenceAcceptance (eligible_to_obtain), boardRequirementLevel (required or preferred), minYearsLevel (required or preferred), requiresSubspecialtyBoard (name), requiresFellowship (name).",
+    "job-010 has two entries because its board and its minimum years each rest on a different description sentence. Every quote is copied word for word from the job's description; a test checks that."
+  ],
+  "corrections": [
+    {
+      "jobId": "job-004",
+      "change": {
+        "licenceAcceptance": "eligible_to_obtain"
+      },
+      "quote": "A Florida license or eligibility to obtain one is required.",
+      "source": "docs/decisions.md D-007",
+      "note": "The licences field says FL; the description accepts eligibility to obtain it."
+    },
+    {
+      "jobId": "job-010",
+      "change": {
+        "boardRequirementLevel": "preferred"
+      },
+      "quote": "Board certification is preferred.",
+      "source": "docs/decisions.md D-007",
+      "note": "boardRequirement says certified; the description says preferred."
+    },
+    {
+      "jobId": "job-010",
+      "change": {
+        "minYearsLevel": "preferred"
+      },
+      "quote": "At least one year of attending experience is preferred.",
+      "source": "docs/decisions.md D-007",
+      "note": "minYearsExperience is 1; the description says preferred."
+    },
+    {
+      "jobId": "job-002",
+      "change": {
+        "requiresSubspecialtyBoard": "Interventional Cardiology"
+      },
+      "quote": "Board certification in interventional cardiology and a Massachusetts license are required.",
+      "source": "docs/decisions.md D-007",
+      "note": "The job needs interventional cardiology boards, which the specialty field doesn't say."
+    },
+    {
+      "jobId": "job-011",
+      "change": {
+        "requiresFellowship": "Critical Care",
+        "requiresSubspecialtyBoard": "Critical Care"
+      },
+      "quote": "Critical care fellowship training and board certification in critical care (or equivalent) are required.",
+      "source": "docs/decisions.md D-007",
+      "note": "The job needs a critical care fellowship and critical care boards."
+    }
+  ]
+}
