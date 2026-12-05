@@ -351,3 +351,20 @@ describe("matches lock and order (criteria 21, 23, 24)", () => {
     expect(ordered[0].id).toBe("primarySpecialty");
   });
 });
+
+describe("specialty names (reviewer fix: synonyms live only in data/term-synonyms.json)", () => {
+  it("a Cardiovascular Disease board still counts for a Cardiology job, through the board pair in the data file", async () => {
+    const { sameSpecialty } = await import("@/lib/matching/text");
+    expect(sameSpecialty("Cardiovascular Disease", "Cardiology")).toBe(true);
+    expect(sameSpecialty("Cardiology", "cardiovascular disease")).toBe(true);
+    expect(sameSpecialty("Internal Medicine", "Internal Medicine")).toBe(true);
+    expect(sameSpecialty("Internal Medicine", "Cardiology")).toBe(false);
+    const gate = scoreJob(matchProfile(camille()), job("job-003"), null).gates.find((g) => g.gate === "board")!;
+    expect(gate.result).toBe("passed");
+  });
+
+  it("holds no specialty alias in code", () => {
+    const src = readFileSync(path.join(process.cwd(), "lib/matching/text.ts"), "utf8");
+    expect(src.toLowerCase()).not.toContain("cardiovascular");
+  });
+});

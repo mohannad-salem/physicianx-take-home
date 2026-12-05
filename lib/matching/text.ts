@@ -1,23 +1,17 @@
+import { isTrustedPair } from "../profile";
+
 // Small wording helpers shared by the gates and the fit points.
 
 export function norm(text: string): string {
   return text.toLowerCase().replace(/[’‘`]/g, "'").replace(/[().,]/g, " ").replace(/\s+/g, " ").trim();
 }
 
-/** Different names for the same specialty (a board is called "Cardiovascular Disease"). */
-const SPECIALTY_ALIASES: Record<string, string> = {
-  "cardiovascular disease": "cardiology",
-  "internal medicine": "internal medicine",
-  "emergency medicine": "emergency medicine",
-};
-
-function canonicalSpecialty(text: string): string {
-  const n = norm(text);
-  return SPECIALTY_ALIASES[n] ?? n;
-}
-
+/**
+ * Same specialty, or a board name and a specialty that are a `board` pair in
+ * data/term-synonyms.json. No synonym lives in code.
+ */
 export function sameSpecialty(a: string, b: string): boolean {
-  return canonicalSpecialty(a) === canonicalSpecialty(b);
+  return isTrustedPair("board", a, b);
 }
 
 /**
