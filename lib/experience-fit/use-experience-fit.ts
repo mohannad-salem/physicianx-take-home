@@ -28,7 +28,7 @@ export interface UseExperienceFitOptions {
 
 export interface ExperienceFit {
   status: FitStatus;
-  /** The result for the current bullets, or the last good one while "updating". Null until there is one. */
+  /** The result for the current bullets, or the last good one while "updating". Null until there is one, and null when "unavailable". */
   result: ExperienceFitSuccess | null;
   /** Adjustments still worth showing: not dismissed and not already in the profile. */
   adjustments: FitAdjustment[];
@@ -132,12 +132,13 @@ export function useExperienceFit(
     [onProfileChange],
   );
 
+  const shown = status === "unavailable" ? null : result;
   const adjustments = useMemo(() => {
-    if (!result) return [];
-    return result.adjustments.filter(
+    if (!shown) return [];
+    return shown.adjustments.filter(
       (a) => !dismissed.includes(changeKey(a.change)) && !(profile && changeIsApplied(profile, a.change)),
     );
-  }, [result, dismissed, profile]);
+  }, [shown, dismissed, profile]);
 
-  return { status, result, adjustments, accept, dismiss: (a) => dismissChange(a.change) };
+  return { status, result: shown, adjustments, accept, dismiss: (a) => dismissChange(a.change) };
 }

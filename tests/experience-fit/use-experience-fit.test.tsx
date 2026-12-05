@@ -119,6 +119,22 @@ describe("failure (criterion 36)", () => {
   });
 });
 
+describe("a failure after a success (criterion 36)", () => {
+  it("drops the old result and adjustments", async () => {
+    const f = okFetch(resultWith([adj("Telemedicine")]));
+    const { result } = setup(rafael(), f, 10);
+    await waitFor(() => expect(result.current.fit.adjustments).toHaveLength(1));
+    f.mockImplementation(async () => {
+      throw new TypeError("offline");
+    });
+    const base = result.current.profile;
+    act(() => result.current.setProfile(withBullets(base, ["changed bullet"])));
+    await waitFor(() => expect(result.current.fit.status).toBe("unavailable"));
+    expect(result.current.fit.result).toBeNull();
+    expect(result.current.fit.adjustments).toEqual([]);
+  });
+});
+
 describe("Accept and Dismiss (criterion 35)", () => {
   it("Accept applies the change with origin accepted_ai, once, and the adjustment disappears", async () => {
     const f = okFetch(resultWith([adj("Telemedicine"), adj("Thoracentesis", "mark_limited")]));
