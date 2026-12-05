@@ -34,13 +34,12 @@ export function NotAFitRow({
         <span className="min-w-0">
           <span className="font-semibold">{job.title}</span> · {job.location.city}, {job.location.state}
           <DeltaBadge delta={delta} />
-          <br />
-          {result.firstReason ? (
-            <span>
+          {result.blockedReasons.map((reason) => (
+            <span key={reason} className="block">
               <span aria-hidden="true" className="text-accent-text">→ </span>
-              {result.firstReason}
+              {reason}
             </span>
-          ) : null}
+          ))}
         </span>
       </button>
       {open ? (

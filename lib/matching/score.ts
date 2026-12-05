@@ -13,9 +13,13 @@ import {
   type Dismissal,
   type ExperienceFit,
   type FitCategory,
+  type GateId,
   type Job,
   type MatchResult,
 } from "./types";
+
+/** Blockers worst first: dead ends (visa to board), then ones the physician can fix (licence, employment type). */
+const BLOCKER_ORDER: GateId[] = ["visa", "specialty", "subspecialtyBoardOrFellowship", "requiredYears", "board", "licence", "employmentType"];
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
@@ -37,7 +41,10 @@ export function scoreJob(
 ): Omit<MatchResult, "rank"> {
   const gates = runGates(profile, job);
   const lines = fitLines(profile, job);
-  const blockedBy = gates.filter((g) => g.result === "blocked").map((g) => g.gate);
+  const blockers = gates
+    .filter((g) => g.result === "blocked")
+    .sort((a, b) => BLOCKER_ORDER.indexOf(a.gate) - BLOCKER_ORDER.indexOf(b.gate));
+  const blockedBy = blockers.map((g) => g.gate);
   const blocked = blockedBy.length > 0;
   const partials = gates.filter((g) => g.result === "partial").length;
   const partialPenalty = partials * PARTIAL_PENALTY;
@@ -78,7 +85,6 @@ export function scoreJob(
 
   const scoreBeforeCap = score;
   const percent = clamp(Math.round(blocked ? Math.min(score, BLOCKED_CAP) : score), 0, 100);
-  const firstBlock = gates.find((g) => g.result === "blocked");
 
   return {
     jobId: job.id,
@@ -94,7 +100,8 @@ export function scoreJob(
     aiLine,
     adjustments,
     adjustmentPoints,
-    firstReason: firstBlock ? firstBlock.line : null,
+    blockedReasons: blockers.map((g) => g.line),
+    firstReason: blockers[0]?.line ?? null,
   };
 }
 
@@ -117,8 +124,9 @@ export function computeMatches(
     return { locked: true, missing: missingMatchFields(profile).map((f) => ({ id: f.id, label: f.label })) };
   }
   const scored = jobs.map((j) => scoreJob(profile, j, experienceFit, dismissals));
-  const order = (a: { percent: number; jobId: string }, b: { percent: number; jobId: string }) =>
-    b.percent - a.percent || a.jobId.localeCompare(b.jobId);
+  // Ties at the cap (or anywhere) go to the higher score before the cap, then job id so the order never shuffles.
+  const order = (a: { percent: number; scoreBeforeCap: number; jobId: string }, b: { percent: number; scoreBeforeCap: number; jobId: string }) =>
+    b.percent - a.percent || b.scoreBeforeCap - a.scoreBeforeCap || a.jobId.localeCompare(b.jobId);
   const rank = (group: "main" | "not_a_fit_now") =>
     scored
       .filter((r) => r.group === group)

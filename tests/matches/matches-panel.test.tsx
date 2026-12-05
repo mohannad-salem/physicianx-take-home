@@ -92,6 +92,18 @@ describe("matches (criteria 24, 30, 31, 32)", () => {
     expect(within(panel()).getByRole("heading", { name: "Not a fit right now" })).toBeInTheDocument();
   });
 
+  it("a blocked job's row lists every blocker, visa first and licence last", async () => {
+    save(rafaelUnlocked());
+    stubFit(fitBody());
+    render(<Home />);
+    await within(panel()).findByText("94 percent match");
+    const row = panel().querySelector('[data-job="job-003"]') as HTMLElement;
+    const lines = Array.from(row.querySelectorAll("button span.block")).map((e) => e.textContent ?? "");
+    expect(lines.length).toBeGreaterThanOrEqual(3);
+    expect(lines[0]).toMatch(/H-1B|J-1|TN|sponsor/);
+    expect(lines.at(-1)).toMatch(/licence/);
+  });
+
   it("opens a card to the gate lines, fit lines and the AI box with its quote", async () => {
     save(rafaelUnlocked());
     stubFit(fitBody());
