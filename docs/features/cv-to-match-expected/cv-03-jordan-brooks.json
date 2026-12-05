@@ -1,0 +1,152 @@
+{
+  "_notes": [
+    "Hand-written expected results (D-032). Move this file to tests/fixtures/expected/ before the build starts.",
+    "state is one of: from_cv, check, missing. origin is one of: cv, rewritten, added_by_you, accepted_ai. Write 'original' only when origin is rewritten.",
+    "gate result is one of: passed, partial, blocked. Points per category follow D-021; partials are -10 each (D-012).",
+    "Key names are a starting point; the worker maps them to the lib/profile and lib/matching types without changing any value.",
+    "expectedProfile is the profile right after the CV is read, before any answer: fields that start Missing are null and missing. The matches use this profile with every check field confirmed as read, plus the answers under inputs. Top matches list only jobs that are not blocked (same rule as Rafael's file).",
+    "Every choice in this file was made by the consultant session at Mohannad's request, following the decisions log.",
+    "Two cases. (1) With licences I could get answered 'none', all 12 jobs are blocked (D-012) and the main list shows the D-029 line; a test should cover this too. (2) The inputs below are what he answers next: he could get a licence in any Northeast state, which opens job-008 (Maine). The expected matches are for case 2.",
+    "Brief check: 'US' is read as ultrasound (quiet rewrite, pair in data/term-synonyms.json). It scores on job-008 ('ultrasound', with 'bedside ultrasound' counted as the same item) and job-007 ('bedside ultrasound').",
+    "Resident rules (D-012): he finishes residency in June 2027 and his earliest start is July 2027, so on jobs that take board-eligible new graduates the board gate passes. Years in practice is 0, so a minimum of 0 is met and earns 4 years points.",
+    "Please check reasons: board = 'You're in residency, so we set your board status to in training' (the CV says nothing about boards); preferred states = 'Open to the Northeast maybe' expanded into the 9 Northeast states (criterion 14).",
+    "Missing: email, licences (the 'Licensure:' heading is empty), licences I could get, citizenship, work authorisation, ECFMG, languages (none listed), open to relocation, employment types, earliest start date, rural or underserved. Licences is answered 'none'; languages 'English, native' (English never scores, D-021). Licences and languages are a whole Missing list here, unlike the per-item lists in the other files.",
+    "Skills: soft skills listed on the CV (leadership, communication, teamwork, critical thinking) are kept as written; they match no job. Bullets feed the AI experience fit, not the skills list.",
+    "Quiet rewrites assume these pairs exist in data/term-synonyms.json: skill 'US' = ultrasound; skill 'bedside ultrasound' = ultrasound; skill 'airway' = airway management; procedure 'FAST' = FAST exam."
+  ],
+  "cv": "starter-pack/cvs/cv-03-jordan-brooks.pdf",
+  "today": "2026-12-04",
+
+  "inputs": {
+    "answersToMissingFields": {
+      "licences": "none",
+      "languages": [{ "name": "English", "fluency": "native" }],
+      "licencesICouldGet": ["CT", "ME", "MA", "NH", "RI", "VT", "NJ", "NY", "PA"],
+      "citizenship": "United States",
+      "workAuthorisation": "citizen_or_green_card",
+      "ecfmgCertified": false,
+      "earliestStartDate": "2027-07-01",
+      "openToRelocation": true,
+      "employmentTypes": ["open_to_any"],
+      "openToRuralOrUnderserved": true
+    },
+    "checkFieldAnswers": "all confirmed as extracted",
+    "aiLevels": {
+      "_note": "none / some / good / strong for every job listed below in topMatches; blocked jobs get no AI points",
+      "byJob": { "job-008": "some" }
+    },
+    "aiAdjustments": []
+  },
+
+  "expectedProfile": {
+    "who": {
+      "name": { "value": "Jordan Brooks", "state": "from_cv", "origin": "cv" },
+      "email": { "value": null, "state": "missing", "origin": null },
+      "phone": { "value": "(216) 555-0194", "state": "from_cv", "origin": "cv" },
+      "currentLocation": { "value": { "city": "Cleveland", "stateOrProvince": "OH", "country": "US" }, "state": "from_cv", "origin": "cv" }
+    },
+    "clinical": {
+      "primarySpecialty": { "value": "Emergency Medicine", "state": "from_cv", "origin": "cv" },
+      "subspecialty": { "value": "none", "state": "from_cv", "origin": "cv", "original": null },
+      "boards": [
+        { "value": { "board": "ABEM", "specialty": "Emergency Medicine", "status": "in_training", "year": null }, "state": "check", "origin": "cv" }
+      ]
+    },
+    "training": {
+      "medicalDegree": { "value": { "school": "Scioto College of Medicine, Columbus, OH", "year": 2024 }, "state": "from_cv", "origin": "cv" },
+      "residency": { "value": { "program": "Larkspur Health System, Cleveland, OH", "specialty": "Emergency Medicine", "start": "2024-07", "end": "2027-06" }, "state": "from_cv", "origin": "cv", "original": null },
+      "fellowships": { "value": [], "state": "from_cv", "origin": "cv" },
+      "inTraining": { "value": { "inTraining": true, "pgyLevel": 3, "expectedFinish": "2027-06" }, "state": "from_cv", "origin": "cv" }
+    },
+    "experience": {
+      "jobs": [
+        {
+          "value": {
+            "role": "Resident Physician, Emergency Department",
+            "organisation": "Larkspur Health System",
+            "start": "2024-07",
+            "end": null,
+            "bullets": ["shifts on trauma and medical", "some teaching of students", "QI project (in progress)"]
+          },
+          "state": "from_cv",
+          "origin": "cv"
+        }
+      ],
+      "yearsInPractice": { "years": 0, "months": 0 }
+    },
+    "eligibility": {
+      "licences": { "value": [], "state": "missing", "origin": null },
+      "licencesICouldGet": { "value": null, "state": "missing", "origin": null },
+      "citizenship": { "value": null, "state": "missing", "origin": null },
+      "workAuthorisation": { "value": null, "state": "missing", "origin": null, "original": null },
+      "ecfmgCertified": { "value": null, "state": "missing", "origin": null }
+    },
+    "skills": {
+      "skills": [
+        { "value": { "name": "leadership", "level": "normal" }, "state": "from_cv", "origin": "cv", "original": null },
+        { "value": { "name": "communication", "level": "normal" }, "state": "from_cv", "origin": "cv", "original": null },
+        { "value": { "name": "trauma", "level": "normal" }, "state": "from_cv", "origin": "cv", "original": null },
+        { "value": { "name": "ultrasound", "level": "normal" }, "state": "from_cv", "origin": "rewritten", "original": "US" },
+        { "value": { "name": "airway management", "level": "normal" }, "state": "from_cv", "origin": "rewritten", "original": "airway" },
+        { "value": { "name": "teamwork", "level": "normal" }, "state": "from_cv", "origin": "cv", "original": null },
+        { "value": { "name": "teaching", "level": "normal" }, "state": "from_cv", "origin": "cv", "original": null },
+        { "value": { "name": "critical thinking", "level": "normal" }, "state": "from_cv", "origin": "cv", "original": null }
+      ],
+      "procedures": [
+        { "value": { "name": "FAST exam", "level": "normal" }, "state": "from_cv", "origin": "rewritten", "original": "FAST" },
+        { "value": { "name": "procedural sedation", "level": "normal" }, "state": "from_cv", "origin": "cv", "original": null }
+      ],
+      "languages": { "value": [], "state": "missing", "origin": null }
+    },
+    "preferences": {
+      "preferredStates": { "value": ["CT", "ME", "MA", "NH", "RI", "VT", "NJ", "NY", "PA"], "state": "check", "origin": "rewritten", "original": "Open to the Northeast maybe. Still deciding." },
+      "openToRelocation": { "value": null, "state": "missing", "origin": null },
+      "employmentTypes": { "value": [], "state": "missing", "origin": null },
+      "earliestStartDate": { "value": null, "state": "missing", "origin": null },
+      "openToRuralOrUnderserved": { "value": null, "state": "missing", "origin": null }
+    },
+    "flags": { "suspectedInstructions": [] },
+    "summary": { "toCheck": 2, "missing": 11 }
+  },
+
+  "topMatches": [
+    {
+      "rank": 1,
+      "jobId": "job-008",
+      "gates": [
+        { "gate": "licence", "result": "partial" },
+        { "gate": "visa", "result": "passed" },
+        { "gate": "board", "result": "passed" },
+        { "gate": "requiredYears", "result": "passed" },
+        { "gate": "specialty", "result": "passed" },
+        { "gate": "subspecialtyBoardOrFellowship", "result": "passed" },
+        { "gate": "employmentType", "result": "passed" }
+      ],
+      "fit": { "specialty": 30, "skillsAndProcedures": 15, "yearsBeyondMinimum": 4, "location": 10, "languages": 5 },
+      "partialPenalty": 10,
+      "ai": 7,
+      "percent": 61,
+      "group": "main"
+    }
+  ],
+
+  "blockedExample": {
+    "jobId": "job-007",
+    "gates": [
+      { "gate": "licence", "result": "blocked" },
+      { "gate": "visa", "result": "passed" },
+      { "gate": "board", "result": "passed" },
+      { "gate": "requiredYears", "result": "passed" },
+      { "gate": "specialty", "result": "passed" },
+      { "gate": "subspecialtyBoardOrFellowship", "result": "passed" },
+      { "gate": "employmentType", "result": "passed" }
+    ],
+    "blockedBy": ["licence"],
+    "firstReason": "You don't have an Illinois licence. Add Illinois under licences you could get to see this job.",
+    "fit": { "specialty": 30, "skillsAndProcedures": 17, "yearsBeyondMinimum": 4, "location": 6, "languages": 5 },
+    "partialPenalty": 0,
+    "scoreBeforeCap": 62,
+    "percent": 40,
+    "group": "not_a_fit_now"
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "_notes": [
+    "Hand-written expected results (D-032). Move this file to tests/fixtures/expected/ before the build starts.",
+    "state is one of: from_cv, check, missing. origin is one of: cv, rewritten, added_by_you, accepted_ai. Write 'original' only when origin is rewritten.",
+    "gate result is one of: passed, partial, blocked. Points per category follow D-021; partials are -10 each (D-012).",
+    "Key names are a starting point; the worker maps them to the lib/profile and lib/matching types without changing any value.",
+    "expectedProfile is the profile right after the CV is read, before any answer: fields that start Missing are null and missing. The matches use this profile plus the answers under inputs. Top matches list only jobs that are not blocked (same rule as Rafael's file).",
+    "Every choice in this file was made by the consultant session at Mohannad's request, following the decisions log. Inputs were chosen so the file tests one real match: licences she could get = MA (her preferred state) and VT.",
+    "Brief check: Camille is not credited for interventional cardiology. Her catheterization is 'limited' (half credit, D-003), her subspecialty doesn't match job-002's (specialty 15, not 30), and job-002 requires interventional cardiology boards (D-007), so it is blocked.",
+    "Why most jobs are blocked: her primary specialty is Cardiology, so the Internal Medicine and Emergency Medicine jobs fail the specialty gate; she works under TN, so job-001, job-009 and the other jobs without TN sponsorship fail the visa gate. Only job-002 and job-003 are Cardiology with TN.",
+    "Nothing on her CV is Please check: every value is stated plainly. Skills come from the Skills and procedures section only; her experience bullets feed the AI experience fit, not the skills list.",
+    "Strict term matching: job-003's generic 'echocardiography', 'general cardiology' and 'outpatient clinic' are not counted as held (no synonym pair; her echo skills are specific types). A term hierarchy is a 'with more time' item.",
+    "Quiet rewrites assume these pairs exist in data/term-synonyms.json: skill 'exercise stress testing' = stress testing; skill 'transthoracic echo' = transthoracic echocardiography; skill 'stress echo' = stress echocardiography; procedure 'direct-current cardioversion' = cardioversion; procedure 'diagnostic catheterization' = diagnostic cardiac catheterization (so job-002 lists 4 unique items, not 5); visa 'TN status' = tn.",
+    "ECFMG certification is not on her CV (Canadian graduates don't need it), so it starts Missing and is answered 'no'.",
+    "Years in practice: Staff Cardiologist from July 2021 to today = 5 years 5 months."
+  ],
+  "cv": "starter-pack/cvs/cv-01-camille-fortier.pdf",
+  "today": "2026-12-04",
+
+  "inputs": {
+    "answersToMissingFields": {
+      "licencesICouldGet": ["MA", "VT"],
+      "earliestStartDate": "2027-03-01",
+      "openToRelocation": true,
+      "ecfmgCertified": false,
+      "openToRuralOrUnderserved": false
+    },
+    "checkFieldAnswers": "none to check",
+    "aiLevels": {
+      "_note": "none / some / good / strong for every job listed below in topMatches; blocked jobs get no AI points",
+      "byJob": { "job-003": "strong" }
+    },
+    "aiAdjustments": []
+  },
+
+  "expectedProfile": {
+    "who": {
+      "name": { "value": "Camille Fortier", "state": "from_cv", "origin": "cv" },
+      "email": { "value": "camille.fortier@example.com", "state": "from_cv", "origin": "cv" },
+      "phone": { "value": "+1 (613) 555-0142", "state": "from_cv", "origin": "cv" },
+      "currentLocation": { "value": { "city": "Ottawa", "stateOrProvince": "ON", "country": "CA" }, "state": "from_cv", "origin": "cv" }
+    },
+    "clinical": {
+      "primarySpecialty": { "value": "Cardiology", "state": "from_cv", "origin": "cv" },
+      "subspecialty": { "value": "Noninvasive Cardiology", "state": "from_cv", "origin": "cv", "original": null },
+      "boards": [
+        { "value": { "board": "ABIM", "specialty": "Cardiovascular Disease", "status": "certified", "year": 2021 }, "state": "from_cv", "origin": "cv" },
+        { "value": { "board": "Royal College of Physicians of Canada", "specialty": "Internal Medicine", "status": "certified", "year": 2017 }, "state": "from_cv", "origin": "cv" },
+        { "value": { "board": "Royal College of Physicians of Canada", "specialty": "Cardiology", "status": "certified", "year": 2020 }, "state": "from_cv", "origin": "cv" },
+        { "value": { "board": "National Board of Echocardiography", "specialty": "ASCeXAM", "status": "certified", "year": 2021 }, "state": "from_cv", "origin": "cv" }
+      ]
+    },
+    "training": {
+      "medicalDegree": { "value": { "school": "Northhaven Faculty of Medicine, Ottawa, ON", "year": 2014 }, "state": "from_cv", "origin": "cv" },
+      "residency": { "value": { "program": "Rivergate University Hospital, Ottawa, ON", "specialty": "Internal Medicine", "start": "2014-07", "end": "2017-06" }, "state": "from_cv", "origin": "cv", "original": null },
+      "fellowships": {
+        "value": [
+          { "specialty": "Cardiology", "start": "2017-07", "end": "2020-06" },
+          { "specialty": "Echocardiography (advanced)", "start": "2020-07", "end": "2021-06" }
+        ],
+        "state": "from_cv",
+        "origin": "cv"
+      },
+      "inTraining": { "value": { "inTraining": false, "pgyLevel": null, "expectedFinish": null }, "state": "from_cv", "origin": "cv" }
+    },
+    "experience": {
+      "jobs": [
+        {
+          "value": {
+            "role": "Staff Cardiologist, Division of Cardiology",
+            "organisation": "Rivergate University Hospital, Ottawa, ON",
+            "start": "2021-07",
+            "end": null,
+            "bullets": [
+              "Outpatient and inpatient noninvasive cardiology, including consults and longitudinal clinic.",
+              "Interpretation of transthoracic, transesophageal, and stress echocardiography.",
+              "Weekly teaching of internal medicine residents and cardiology fellows.",
+              "Participated in the hospital outpatient heart-failure pathway redesign, 2023-2024."
+            ]
+          },
+          "state": "from_cv",
+          "origin": "cv"
+        }
+      ],
+      "yearsInPractice": { "years": 5, "months": 5 }
+    },
+    "eligibility": {
+      "licences": [
+        { "value": { "state": "ON", "status": "active" }, "state": "from_cv", "origin": "cv" },
+        { "value": { "state": "NY", "status": "active" }, "state": "from_cv", "origin": "cv" }
+      ],
+      "licencesICouldGet": { "value": null, "state": "missing", "origin": null },
+      "citizenship": { "value": "Canada", "state": "from_cv", "origin": "cv" },
+      "workAuthorisation": { "value": "tn", "state": "from_cv", "origin": "rewritten", "original": "TN status" },
+      "ecfmgCertified": { "value": null, "state": "missing", "origin": null }
+    },
+    "skills": {
+      "skills": [
+        { "value": { "name": "transthoracic echocardiography", "level": "normal" }, "state": "from_cv", "origin": "cv", "original": null },
+        { "value": { "name": "transesophageal echocardiography", "level": "normal" }, "state": "from_cv", "origin": "cv", "original": null },
+        { "value": { "name": "stress echocardiography", "level": "normal" }, "state": "from_cv", "origin": "cv", "original": null },
+        { "value": { "name": "stress testing", "level": "normal" }, "state": "from_cv", "origin": "rewritten", "original": "exercise stress testing" }
+      ],
+      "procedures": [
+        { "value": { "name": "cardioversion", "level": "normal" }, "state": "from_cv", "origin": "rewritten", "original": "Direct-current cardioversion" },
+        { "value": { "name": "temporary transvenous pacemaker insertion", "level": "normal" }, "state": "from_cv", "origin": "cv", "original": null },
+        { "value": { "name": "diagnostic cardiac catheterization", "level": "limited" }, "state": "from_cv", "origin": "cv", "original": null }
+      ],
+      "languages": [
+        { "value": { "name": "English", "fluency": "fluent" }, "state": "from_cv", "origin": "cv", "original": null },
+        { "value": { "name": "French", "fluency": "fluent" }, "state": "from_cv", "origin": "cv", "original": null }
+      ]
+    },
+    "preferences": {
+      "preferredStates": { "value": ["NY", "MA", "ON"], "state": "from_cv", "origin": "cv" },
+      "openToRelocation": { "value": null, "state": "missing", "origin": null },
+      "employmentTypes": { "value": ["full_time", "locum_tenens"], "state": "from_cv", "origin": "cv" },
+      "earliestStartDate": { "value": null, "state": "missing", "origin": null },
+      "openToRuralOrUnderserved": { "value": null, "state": "missing", "origin": null }
+    },
+    "flags": { "suspectedInstructions": [] },
+    "summary": { "toCheck": 0, "missing": 5 }
+  },
+
+  "topMatches": [
+    {
+      "rank": 1,
+      "jobId": "job-003",
+      "gates": [
+        { "gate": "licence", "result": "partial" },
+        { "gate": "visa", "result": "passed" },
+        { "gate": "board", "result": "passed" },
+        { "gate": "requiredYears", "result": "passed" },
+        { "gate": "specialty", "result": "passed" },
+        { "gate": "subspecialtyBoardOrFellowship", "result": "passed" },
+        { "gate": "employmentType", "result": "passed" }
+      ],
+      "fit": { "specialty": 30, "skillsAndProcedures": 10, "yearsBeyondMinimum": 10, "location": 6, "languages": 5 },
+      "partialPenalty": 10,
+      "ai": 20,
+      "percent": 71,
+      "group": "main"
+    }
+  ],
+
+  "blockedExample": {
+    "jobId": "job-002",
+    "gates": [
+      { "gate": "licence", "result": "partial" },
+      { "gate": "visa", "result": "passed" },
+      { "gate": "board", "result": "passed" },
+      { "gate": "requiredYears", "result": "passed" },
+      { "gate": "specialty", "result": "passed" },
+      { "gate": "subspecialtyBoardOrFellowship", "result": "blocked" },
+      { "gate": "employmentType", "result": "passed" }
+    ],
+    "blockedBy": ["subspecialtyBoardOrFellowship"],
+    "firstReason": "This job requires board certification in interventional cardiology, which you don't have.",
+    "fit": { "specialty": 15, "skillsAndProcedures": 3, "yearsBeyondMinimum": 10, "location": 10, "languages": 5 },
+    "partialPenalty": 10,
+    "scoreBeforeCap": 33,
+    "percent": 33,
+    "group": "not_a_fit_now"
+  }
+}

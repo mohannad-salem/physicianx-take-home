@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chosen direction · main screen · PhysicianX feel, calm flags</title>
+<!--
+  CHOSEN DIRECTION (D-019). Every screen follows this file and docs/design.md.
+  Direction B (echoes the feel of physicianx.com, no PhysicianX logo or wordmark) with Direction A's calm
+  "Please check" treatment: a thin amber line on the left and a soft amber tint that fades out, instead of
+  a full amber outline.
+  Compared directions kept alongside: direction-a-proof.html, direction-b-physicianx.html.
+  Mockup only: sample data is Rafael Montes Vega (synthetic). Numbers are illustrative.
+  Updated for D-022 to D-024: "Hospital Medicine" and "Inpatient medicine", both read from "Hospitalist (locums)", are Please check.
+  The Training group (where "7/1/2020" shows as Please check, D-025) is not drawn here.
+  Resize the window below 900px to see the phone layout.
+-->
+<style>
+:root{
+  --bg:#131A2D; --bg-deep:#0B1020; --surface:#182139; --surface-2:#1E2943; --ink:#E8ECF5; --muted:#A4AEC4; --line:#2A3656;
+  --accent:#3A5AFF; --accent-ink:#FFFFFF; --accent-text:#8FA3FF; --card-border:rgba(80,110,255,.45);
+  --glass:rgba(255,255,255,.10); --glass-border:rgba(255,255,255,.60);
+  --check:#F5B54A; --check-soft:rgba(245,181,74,.12);
+  --missing:#FF8A9A; --ok:#4ADE9A; --ok-soft:rgba(74,222,154,.12);
+  --ai:#B3A6FF; --ai-soft:rgba(140,120,255,.12);
+  --glow:radial-gradient(60% 50% at 50% 0%,rgba(58,90,255,.28),transparent 70%);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Consolas,"Liberation Mono",monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F4F6FB; --bg-deep:#E9EDF7; --surface:#FFFFFF; --surface-2:#F7F8FC; --ink:#131A2D; --muted:#4D5874; --line:#D9DFEC;
+  --accent:#3A5AFF; --accent-ink:#FFFFFF; --accent-text:#2B47D9; --card-border:rgba(58,90,255,.35);
+  --glass:rgba(19,26,45,.04); --glass-border:rgba(19,26,45,.35);
+  --check:#8F5A00; --check-soft:#FCF0DA; --missing:#B42335; --ok:#147A4A; --ok-soft:#E1F4EA;
+  --ai:#5A45C8; --ai-soft:#EEEBFB;
+  --glow:radial-gradient(60% 50% at 50% 0%,rgba(58,90,255,.10),transparent 70%);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-deep);color:var(--ink);font:15px/1.55 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+.pill{border-radius:999px;min-height:40px;padding:8px 18px;font-weight:600;font-size:14px}
+.pill.main{background:var(--accent);color:var(--accent-ink);border:0}
+.pill.glass{background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(8px)}
+.pill.sm{min-height:36px;padding:5px 14px;font-size:13px}
+.label-pill{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--glass-border);border-radius:999px;padding:3px 10px;color:var(--ink);background:var(--glass)}
+
+.top{display:flex;align-items:center;gap:12px;padding:14px 28px;position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg-deep) 85%,transparent);backdrop-filter:blur(10px)}
+.title{font-weight:200;font-size:22px;letter-spacing:.02em}
+.top .sp{flex:1}
+.saved{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+
+.shell{max-width:1300px;margin:0 auto 40px;padding:0 20px}
+.frame{background:var(--bg) var(--glow) no-repeat;border:1px solid var(--line);border-radius:22px;display:grid;grid-template-columns:minmax(0,1fr) 430px;overflow:hidden}
+.profile{padding:34px 40px 110px}
+.matches{padding:34px 28px 50px;border-left:1px solid var(--line);background:linear-gradient(180deg,rgba(58,90,255,.06),transparent 40%);position:sticky;top:70px;align-self:start;max-height:calc(100vh - 70px);overflow:auto}
+
+h1{font-weight:200;font-size:40px;line-height:1.1;margin:10px 0 4px;letter-spacing:.01em}
+.sub{color:var(--muted);font-size:14px}
+.summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 10px;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--card-border)}
+.summary .sp{flex:1}
+.cnt{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;border:1px solid}
+.cnt.c{color:var(--check);border-color:var(--check);background:var(--check-soft)}
+.cnt.m{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
+
+.group{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:6px 20px}
+.group > .label-pill{margin:14px 0 6px}
+.field{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.group > .label-pill + .field{border-top:0}
+.lab{color:var(--muted);font-size:13.5px}
+.src{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-left:4px}
+/* Calm flag: thin amber line on the left, soft amber tint that fades out (from Direction A). */
+.field.check{margin:0 -20px;padding:14px 20px 14px 17px;border-left:3px solid var(--check);background:linear-gradient(90deg,var(--check-soft),transparent 70%)}
+.field.check + .field{border-top:0}
+.field.focus{box-shadow:0 0 0 3px rgba(245,181,74,.35)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:2px 9px;margin-bottom:6px;border:1px solid}
+.tag.c{color:var(--check);border-color:var(--check)}
+.tag.you{color:var(--accent-text);border-color:var(--accent-text)}
+.note{font-size:13.5px;margin-top:6px}
+.quote{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:4px}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:3px 12px;font-size:13.5px}
+
+.mh{display:flex;align-items:center;gap:10px}
+.mh h2{font-weight:200;font-size:30px;margin:0}
+.basis{font-size:13px;color:var(--check);margin:6px 0 18px}
+.job{background:var(--surface);border:1px solid var(--card-border);border-radius:18px;margin-bottom:12px;overflow:hidden}
+.job > button{display:grid;grid-template-columns:78px minmax(0,1fr) 18px;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:14px 16px;min-height:60px}
+.pct{font-weight:200;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.pct small{font-size:16px}
+.jt{font-weight:600}
+.jo{font-size:13px;color:var(--muted)}
+.chev{color:var(--muted);transition:transform .18s ease}
+.job.open .chev{transform:rotate(90deg)}
+.meter{display:flex;height:3px;margin:0 16px 14px;background:var(--line);border-radius:3px;overflow:hidden}
+.meter .r{background:var(--accent)}
+.meter .a{background:repeating-linear-gradient(135deg,var(--ai) 0 3px,transparent 3px 6px)}
+.why{display:none;padding:4px 16px 16px;border-top:1px solid var(--line)}
+.job.open .why{display:block}
+.why .label-pill{margin:14px 0 6px;font-size:10px}
+.r-line{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;font-size:13.5px;padding:3px 0}
+.pts{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.ic{font-family:var(--mono);font-weight:700}
+.ic.ok{color:var(--ok)} .ic.pa{color:var(--check)} .ic.ai{color:var(--ai)}
+.ai-box{margin-top:10px;border:1px solid var(--ai);background:var(--ai-soft);border-radius:14px;padding:10px 12px}
+.ai-box .tag{color:var(--ai);border-color:var(--ai)}
+.delta{font-family:var(--mono);font-size:12px;margin-left:6px;opacity:0;transition:opacity .25s}
+.delta.show{opacity:1}
+
+.bh{display:flex;align-items:baseline;justify-content:space-between;margin:28px 0 6px}
+.bh h3{font-weight:200;font-size:22px;margin:0}
+.bh span{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.brow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;padding:10px 2px;border-top:1px solid var(--line);font-size:13.5px}
+.brow .pct{font-size:20px;color:var(--muted)}
+.un::before{content:"→ ";color:var(--accent-text)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:18px}
+.legend i{display:inline-block;width:14px;height:3px;margin-right:5px;vertical-align:middle}
+
+.bottombar{display:none}
+@media (max-width:900px){
+  .shell{padding:0}
+  .frame{grid-template-columns:1fr;border-radius:0;border-left:0;border-right:0}
+  .profile{padding:22px 16px 110px}
+  .group{padding:4px 14px}
+  .field.check{margin:0 -14px;padding:14px 14px 14px 11px}
+  .field{grid-template-columns:1fr;gap:2px}
+  h1{font-size:32px}
+  .matches{display:none;position:fixed;inset:0;max-height:none;z-index:20;background:var(--bg) var(--glow) no-repeat;border:0;padding:18px}
+  .matches.sheet{display:block}
+  .bottombar{display:flex;align-items:center;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:10;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg-deep) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+  .bottombar .sp{flex:1}
+  .close{display:inline-flex !important}
+}
+.close{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="title">Your profile</span>
+  <span class="sp"></span>
+  <span class="saved">Saved in this browser</span>
+  <button class="pill glass sm" id="theme" aria-label="Switch light or dark">Light</button>
+  <button class="pill glass sm">Start over</button>
+</header>
+
+<div class="shell"><div class="frame">
+<main class="profile">
+  <span class="label-pill">From your CV · cv-02-rafael-montes-vega.pdf</span>
+  <h1>Rafael Montes Vega, MD</h1>
+  <div class="sub">Internal medicine · hospitalist · read in 9 s</div>
+
+  <div class="summary" role="status">
+    <span class="cnt c" id="ncheck">5 to check</span>
+    <span class="cnt m">0 missing</span>
+    <span style="font-size:13.5px;color:var(--muted)">Everything else came straight from your CV.</span>
+    <span class="sp"></span>
+    <button class="pill main" id="next">Next to check</button>
+  </div>
+
+  <section class="group">
+    <span class="label-pill">Clinical</span>
+    <div class="field"><div class="lab">Specialty</div><div>Internal Medicine</div></div>
+    <div class="field check" data-check tabindex="-1"><div class="lab">Subspecialty</div><div>
+      <span class="tag c">Please check · affects 12 jobs</span><br>
+      Hospital Medicine
+      <div class="note">Your CV lists hospitalist work. We read it as hospital medicine.</div>
+      <div class="quote">“Hospitalist (locums)”</div>
+      <div class="acts"><button class="pill main sm" data-ok>That's right</button><button class="pill glass sm">Change</button></div>
+    </div></div>
+    <div class="field check" data-check tabindex="-1"><div class="lab">Board status</div><div>
+      <span class="tag c">Please check · affects 12 jobs</span><br>
+      ABIM, Internal Medicine · exam taken Aug 2023, result pending
+      <div class="note">Your CV says both “ABIM-BE” and “awaiting”. We read it as exam taken, result not out yet. If you've passed, change this to certified.</div>
+      <div class="quote">“ABIM exam 08/2023 - awaiting (eligible)”</div>
+      <div class="acts"><button class="pill main sm" data-ok>That's right</button><button class="pill glass sm">Change</button></div>
+    </div></div>
+  </section>
+
+  <section class="group">
+    <span class="label-pill">Eligibility</span>
+    <div class="field"><div class="lab">Licences</div><div>New Jersey · active</div></div>
+    <div class="field check" data-check tabindex="-1"><div class="lab">Licence, Pennsylvania</div><div>
+      <span class="tag c">Please check · affects 12 jobs</span><br>
+      Pending
+      <div class="note">You applied in 2024. Is it still pending, or has it been granted?</div>
+      <div class="quote">“applied PA 2024”</div>
+      <div class="acts"><button class="pill main sm" data-ok>Still pending</button><button class="pill glass sm">It's active now</button></div>
+    </div></div>
+    <div class="field"><div class="lab">Licences I could get</div><div><span class="tag you">Added by you</span><br>Florida, Michigan</div></div>
+    <div class="field"><div class="lab">Citizenship</div><div><span class="tag you">Added by you</span><br>Colombia</div></div>
+    <div class="field"><div class="lab">Work authorisation</div><div>Needs a J-1 waiver <span class="src">from “J-1 (waiver needed)”</span></div></div>
+    <div class="field"><div class="lab">ECFMG certified</div><div>Yes, 2019</div></div>
+  </section>
+
+  <section class="group">
+    <span class="label-pill">Preferences</span>
+    <div class="field check" data-check tabindex="-1"><div class="lab">Preferred states</div><div>
+      <span class="tag c">Please check · affects 12 jobs</span><br>
+      New Jersey, Pennsylvania, New York, Florida · open to relocation
+      <div class="note">We read “Open.” as open to other states too.</div>
+      <div class="quote">“NJ/PA/NY or Florida? Open.”</div>
+      <div class="acts"><button class="pill main sm" data-ok>That's right</button><button class="pill glass sm">Change</button></div>
+    </div></div>
+    <div class="field"><div class="lab">Earliest start</div><div><span class="tag you">Added by you</span><br>March 2027</div></div>
+    <div class="field"><div class="lab">Rural or underserved</div><div>Yes <span class="src">from “Underserved ok.”</span></div></div>
+  </section>
+
+  <section class="group">
+    <span class="label-pill">Skills and procedures</span>
+    <div class="field check" data-check tabindex="-1"><div class="lab">Skill, inpatient medicine</div><div>
+      <span class="tag c">Please check · affects 12 jobs</span><br>
+      Inpatient medicine
+      <div class="note">Your CV lists hospitalist work, so we added inpatient medicine.</div>
+      <div class="quote">“Hospitalist (locums)”</div>
+      <div class="acts"><button class="pill main sm" data-ok>That's right</button><button class="pill glass sm">Remove it</button></div>
+    </div></div>
+    <div class="field"><div class="lab">Procedures</div><div class="chips">
+      <span class="chip">Central venous catheter<span class="src">“CVC”</span></span>
+      <span class="chip">Arterial line<span class="src">“art. lines”</span></span>
+      <span class="chip">Thoracentesis<span class="src">“thora”</span></span>
+      <span class="chip">Paracentesis</span>
+      <span class="chip">Lumbar puncture<span class="src">“LP”</span></span>
+      <span class="chip">Ventilator management<span class="src">“vent mgmt”</span></span>
+      <span class="chip">ECG interpretation</span>
+    </div></div>
+    <div class="field"><div class="lab">Languages</div><div>Spanish, native · English, fluent · Portuguese, basic <span class="src">“Port. (some)”</span></div></div>
+  </section>
+
+  <section class="group">
+    <span class="label-pill">Experience</span>
+    <div class="field"><div class="lab">Hospitalist (locums)</div><div>Various NJ sites · Aug 2023 to now<div class="quote">“~ census 14-18, nights mix”</div></div></div>
+    <div class="field"><div class="lab">Years in practice</div><div>3 years 4 months <span class="src">worked out from your dates</span></div></div>
+  </section>
+</main>
+
+<aside class="matches" id="matches" aria-label="Job matches">
+  <span class="label-pill">Job matches</span>
+  <div class="mh"><h2>Your matches</h2><span style="flex:1"></span><button class="pill glass sm close" id="closeSheet">Close</button></div>
+  <div class="basis" id="basis">Based on <b id="nb">5</b> unchecked fields</div>
+
+  <div class="job open" data-job="job-004">
+    <button aria-expanded="true">
+      <span class="pct">94<small>%</small></span>
+      <span><span class="jt">Internal Medicine Hospitalist</span><br><span class="jo">Pine Coast Health · Jacksonville, FL</span></span>
+      <span class="chev">›</span>
+    </button>
+    <div class="meter" aria-hidden="true"><i class="r" style="width:80%"></i><i class="a" style="width:14%"></i></div>
+    <div class="why">
+      <span class="label-pill">Can you take it</span>
+      <div class="r-line"><span class="ic ok">✓</span><span>J-1 waiver: this is a Conrad 30 site</span><span></span></div>
+      <div class="r-line"><span class="ic ok">✓</span><span>Florida licence: the job accepts eligibility, and you can get one</span><span></span></div>
+      <div class="r-line"><span class="ic ok">✓</span><span>Board eligible is accepted</span><span></span></div>
+      <span class="label-pill">How well it fits</span>
+      <div class="r-line"><span></span><span>Internal medicine, hospital medicine</span><span class="pts">30/30</span></div>
+      <div class="r-line"><span></span><span>Inpatient medicine, central lines, ventilator management, paracentesis, thoracentesis, lumbar puncture</span><span class="pts">25/25</span></div>
+      <div class="r-line"><span></span><span>3 years in practice, none required</span><span class="pts">10/10</span></div>
+      <div class="r-line"><span></span><span>Florida is one of your preferred states</span><span class="pts">10/10</span></div>
+      <div class="r-line"><span></span><span>Spanish is preferred, and you're a native speaker</span><span class="pts">5/5</span></div>
+      <div class="ai-box">
+        <span class="tag">AI · experience fit</span>
+        <div class="r-line"><span class="ic ai">◆</span><span>Good: independent inpatient work with nights, close to this role<div class="quote">“~ census 14-18, nights mix”</div></span><span class="pts">14/20</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="job" data-job="job-010">
+    <button aria-expanded="false">
+      <span class="pct"><span id="p10">58</span><small>%</small></span>
+      <span><span class="jt">Academic Hospitalist</span><span class="delta" id="d10"></span><br><span class="jo">Kensington Academic Medical Center · Ann Arbor, MI</span></span>
+      <span class="chev">›</span>
+    </button>
+    <div class="meter" aria-hidden="true"><i class="r" style="width:44%"></i><i class="a" style="width:14%"></i></div>
+    <div class="why">
+      <span class="label-pill">Can you take it</span>
+      <div class="r-line"><span class="ic ok">✓</span><span>J-1 waiver and H-1B available</span><span></span></div>
+      <div class="r-line"><span class="ic pa">½</span><span>Michigan licence: you could get one, but the job asks for an active licence</span><span class="pts">−10</span></div>
+      <div class="r-line"><span class="ic pa">½</span><span>Board certification preferred; your result is pending</span><span class="pts">−10</span></div>
+      <span class="label-pill">How well it fits</span>
+      <div class="r-line"><span></span><span>Internal medicine, hospital medicine</span><span class="pts">30/30</span></div>
+      <div class="r-line"><span></span><span>Central lines, thoracentesis, paracentesis. Not listed: teaching, quality improvement</span><span class="pts">18/25</span></div>
+      <div class="r-line"><span></span><span>2 years beyond the 1 year asked</span><span class="pts">8/10</span></div>
+      <div class="r-line"><span></span><span>Michigan isn't a preferred state; you're open to relocation</span><span class="pts">6/10</span></div>
+      <div class="ai-box" id="adj">
+        <span class="tag">AI · experience fit</span>
+        <div class="r-line"><span class="ic ai">◆</span><span>Good: inpatient work matches; no academic role yet</span><span class="pts">14/20</span></div>
+        <span class="tag" style="margin-top:8px">AI · suggested change</span>
+        <div class="r-line"><span class="ic ai">±</span><span>The skills rule missed teaching. Add “teaching” to your skills?<div class="quote">“chief resident last 6 mo - informal”</div></span><span class="pts">+2</span></div>
+        <div class="acts"><button class="pill main sm" id="accept">Add teaching</button><button class="pill glass sm" id="dismiss">Dismiss</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bh"><h3>Not a fit right now</h3><span>10 JOBS</span></div>
+  <div class="brow"><span class="pct">40%</span><span><span class="jt">Hospitalist</span> · Austin, TX<br><span class="un">No visa sponsorship; you need a J-1 waiver</span></span></div>
+  <div class="brow"><span class="pct">40%</span><span><span class="jt">Outpatient Internist</span> · San Francisco, CA<br><span class="un">No visa sponsorship; needs 5 years</span></span></div>
+  <div class="brow"><span class="pct">34%</span><span><span class="jt">Intensivist</span> · Phoenix, AZ<br><span class="un">Needs a critical care fellowship</span></span></div>
+  <div class="brow"><span class="pct">12%</span><span><span class="jt">General Cardiologist</span> · Burlington, VT<br><span class="un">Cardiology role; your specialty is internal medicine</span></span></div>
+  <div class="brow"><span class="pct">9%</span><span><span class="jt">Emergency Physician</span> · Machias, ME<br><span class="un">Emergency medicine role</span></span></div>
+  <div class="brow"><span class="pct">…</span><span style="color:var(--muted)">5 more, all a different specialty</span></div>
+
+  <div class="legend"><span><i style="background:var(--accent)"></i>Rules</span><span><i style="background:repeating-linear-gradient(135deg,var(--ai) 0 3px,transparent 3px 6px)"></i>AI experience fit</span><span>½ partial, −10 each</span></div>
+</aside>
+</div></div>
+
+<div class="bottombar">
+  <span><b>1 strong fit</b> · 1 partial</span><span class="sp"></span>
+  <button class="pill main" id="openSheet">View matches</button>
+</div>
+
+<script>
+var checks=[].slice.call(document.querySelectorAll('[data-check]'));
+function refresh(){
+  var left=checks.filter(function(f){return f.classList.contains('check')}).length;
+  document.getElementById('ncheck').textContent=left?left+' to check':'All checked';
+  document.getElementById('nb').textContent=left;
+  document.getElementById('basis').style.visibility=left?'visible':'hidden';
+  document.getElementById('next').disabled=!left;
+}
+document.getElementById('next').onclick=function(){
+  var f=checks.find(function(x){return x.classList.contains('check')}); if(!f) return;
+  checks.forEach(function(x){x.classList.remove('focus')});
+  f.classList.add('focus'); f.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); f.focus();
+};
+document.querySelectorAll('[data-ok]').forEach(function(b){b.onclick=function(){
+  var f=b.closest('.field'); f.classList.remove('check','focus');
+  f.querySelector('.tag.c').remove(); f.querySelector('.note').remove(); f.querySelector('.acts').remove(); refresh();
+}});
+document.querySelectorAll('.job > button').forEach(function(b){b.onclick=function(){
+  var j=b.parentElement; j.classList.toggle('open'); b.setAttribute('aria-expanded',j.classList.contains('open'));
+  if(j.classList.contains('open')) console.log('track match_opened',{job:j.dataset.job});
+}});
+function clearAdj(){var box=document.getElementById('adj'); box.lastElementChild.remove(); box.lastElementChild.remove(); box.lastElementChild.remove();}
+function setPct(v,delta){document.getElementById('p10').textContent=v;var d=document.getElementById('d10');d.textContent=delta;d.style.color=delta[0]==='+'?'var(--ok)':'var(--missing)';d.classList.add('show');setTimeout(function(){d.classList.remove('show')},1600);}
+// Accepted: "teaching" is now in the profile, so the skills rule counts it (18 -> 22) and the +2 adjustment goes away: 58 -> 60.
+document.getElementById('accept').onclick=function(e){e.stopPropagation();clearAdj();setPct('60','+2');};
+document.getElementById('dismiss').onclick=function(e){e.stopPropagation();clearAdj();setPct('56','−2');};
+document.getElementById('theme').onclick=function(){var r=document.documentElement;var l=r.dataset.theme==='light';r.dataset.theme=l?'dark':'light';this.textContent=l?'Light':'Dark';};
+document.getElementById('openSheet').onclick=function(){document.getElementById('matches').classList.add('sheet')};
+document.getElementById('closeSheet').onclick=function(){document.getElementById('matches').classList.remove('sheet')};
+</script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload screen · every state · cv-to-match</title>
+<!--
+  Upload screen for the cv-to-match feature. Follows docs/design.md (D-019) and the chosen main-screen.html.
+  The dashed "Mockup states" strip at the top is NOT part of the app: it only switches between states.
+  Sample file: Rafael Montes Vega (synthetic). Errors follow D-026: a box with the next step, no "fill in by hand".
+  State 11 follows D-027: a CV that doesn't look like a physician's makes no profile and no matches.
+-->
+<style>
+:root{
+  --bg:#131A2D; --bg-deep:#0B1020; --surface:#182139; --surface-2:#1E2943; --ink:#E8ECF5; --muted:#A4AEC4; --line:#2A3656;
+  --accent:#3A5AFF; --accent-ink:#FFFFFF; --accent-text:#8FA3FF; --card-border:rgba(80,110,255,.45);
+  --glass:rgba(255,255,255,.10); --glass-border:rgba(255,255,255,.60);
+  --check:#F5B54A; --missing:#FF8A9A; --missing-soft:rgba(255,138,154,.10); --ok:#4ADE9A;
+  --glow:radial-gradient(60% 55% at 50% 0%,rgba(58,90,255,.30),transparent 70%);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Consolas,"Liberation Mono",monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F4F6FB; --bg-deep:#E9EDF7; --surface:#FFFFFF; --surface-2:#F7F8FC; --ink:#131A2D; --muted:#4D5874; --line:#D9DFEC;
+  --accent-text:#2B47D9; --card-border:rgba(58,90,255,.35);
+  --glass:rgba(19,26,45,.04); --glass-border:rgba(19,26,45,.35);
+  --check:#8F5A00; --missing:#B42335; --missing-soft:#FBE7EA; --ok:#147A4A;
+  --glow:radial-gradient(60% 55% at 50% 0%,rgba(58,90,255,.10),transparent 70%);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-deep);color:var(--ink);font:15px/1.55 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.drop:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px}
+.pill{border-radius:999px;min-height:40px;padding:8px 20px;font-weight:600;font-size:14px}
+.pill.main{background:var(--accent);color:var(--accent-ink);border:0}
+.pill.main[disabled]{opacity:.45;cursor:not-allowed}
+.pill.glass{background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(8px)}
+.pill.sm{min-height:36px;padding:5px 14px;font-size:13px}
+.label-pill{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--glass-border);border-radius:999px;padding:3px 10px;background:var(--glass)}
+
+/* Mockup-only state switcher */
+.states{max-width:1300px;margin:14px auto 0;padding:10px 14px;border:1px dashed var(--line);border-radius:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.states b{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);margin-right:6px}
+.states button{font-size:12.5px;border:1px solid var(--line);background:none;border-radius:999px;padding:4px 11px}
+.states button[aria-pressed="true"]{border-color:var(--accent-text);color:var(--accent-text)}
+
+.top{display:flex;align-items:center;gap:12px;padding:14px 28px}
+.title{font-weight:200;font-size:22px;letter-spacing:.02em}
+.top .sp{flex:1}
+
+.shell{max-width:1300px;margin:0 auto 40px;padding:0 20px}
+.frame{background:var(--bg) var(--glow) no-repeat;border:1px solid var(--line);border-radius:22px;min-height:640px;display:grid;place-items:center;padding:56px 20px}
+.card{width:100%;max-width:560px}
+h1{font-weight:200;font-size:40px;line-height:1.1;margin:14px 0 8px;letter-spacing:.01em}
+.lead{color:var(--muted);font-size:15px;margin:0 0 26px;max-width:46ch}
+
+.drop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:40px 24px;border:1px dashed var(--card-border);border-radius:18px;background:var(--surface);transition:border-color .18s,background .18s}
+.drop svg{width:34px;height:34px;color:var(--accent-text)}
+.drop .big{font-size:15px}
+.drop.over{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.fine{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:14px;text-align:center}
+
+/* Reading */
+.file{display:flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid var(--card-border);border-radius:16px;background:var(--surface);font-size:13.5px}
+.file .name{font-family:var(--mono);font-size:12.5px}
+.file .sp{flex:1}
+.file .t{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.steps{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:6px 20px}
+.step{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+.step:first-child{border-top:0}
+.step .ic{font-family:var(--mono);font-weight:700;color:var(--muted)}
+.step.done .ic{color:var(--accent-text)}
+.step.wait{color:var(--muted)}
+.bar{height:3px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:3px}
+.step.done .bar i{width:100%}
+.step.now .bar i{width:35%;animation:slide 1.4s ease-in-out infinite}
+.step.wait .bar i{width:0}
+@keyframes slide{0%{left:-35%}100%{left:100%}}
+.after{font-size:13.5px;color:var(--muted);margin-top:14px}
+
+/* Errors */
+.err{margin-top:16px;border:1px solid var(--missing);background:var(--missing-soft);border-radius:16px;padding:14px 16px}
+.err .tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--missing);color:var(--missing);border-radius:999px;padding:2px 9px;margin-bottom:8px}
+.err p{margin:0;font-size:14.5px}
+.err .how{font-size:13.5px;color:var(--muted);margin-top:4px}
+.err code{font-family:var(--mono);font-size:12.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+[hidden]{display:none !important}
+@media (max-width:900px){
+  .shell{padding:0}
+  .frame{border-radius:0;border-left:0;border-right:0;min-height:calc(100vh - 140px);place-items:start center;padding:28px 16px 40px}
+  h1{font-size:32px}
+  .drop{padding:30px 18px}
+  .top{padding:12px 16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}.step.now .bar i{width:50%;left:0}}
+</style>
+</head>
+<body>
+
+<nav class="states" aria-label="Mockup states (not part of the app)">
+  <b>MOCKUP STATES</b>
+  <button data-s="empty" aria-pressed="true">1 Empty</button>
+  <button data-s="over">2 File over the box</button>
+  <button data-s="reading">3 Reading</button>
+  <button data-s="type">4 Wrong file type</button>
+  <button data-s="size">5 Over 5 MB</button>
+  <button data-s="unreadable">6 Can't read it</button>
+  <button data-s="nokey">7 No key</button>
+  <button data-s="limit">8 Free limit reached</button>
+  <button data-s="offline">9 Can't reach Gemini</button>
+  <button data-s="bad">10 Answer incomplete</button>
+  <button data-s="notdoc">11 Not a physician's CV</button>
+</nav>
+
+<header class="top">
+  <span class="title">Your profile</span>
+  <span class="sp"></span>
+  <button class="pill glass sm" id="theme" aria-label="Switch light or dark">Light</button>
+</header>
+
+<div class="shell"><div class="frame"><div class="card">
+  <span class="label-pill">Your CV</span>
+  <h1>Start with your CV</h1>
+  <p class="lead">We read it, fill in your profile, and show how you fit 12 jobs. You check anything we weren't sure about.</p>
+
+  <!-- Empty, drag-over and every error keep the drop box, so choosing another file is always one step -->
+  <div id="pick">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a CV file, PDF or .txt">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      <span class="big" id="dropText">Drop your CV here</span>
+      <button class="pill main" id="choose">Choose a file</button>
+    </div>
+    <div class="fine">PDF or .txt, up to 5 MB · Sent once to Google Gemini to read it · Never saved</div>
+  </div>
+
+  <div id="read" hidden>
+    <div class="file" role="status">
+      <span class="name">cv-02-rafael-montes-vega.pdf</span><span class="t">37 KB</span>
+      <span class="sp"></span><span class="t" aria-label="6 seconds so far">6 s</span>
+    </div>
+    <div class="steps" aria-live="polite">
+      <div class="step done"><span class="ic">✓</span><div>Reading your CV<div class="bar"><i></i></div></div></div>
+      <div class="step now"><span class="ic">·</span><div>Pulling out your training and licences<div class="bar"><i></i></div></div></div>
+      <div class="step wait"><span class="ic">·</span><div>Checking what's unclear<div class="bar"><i></i></div></div></div>
+    </div>
+    <div class="after">Next, you'll see your profile with anything to check marked.</div>
+  </div>
+
+  <div class="err" id="err" role="alert" hidden>
+    <span class="tag" id="errTag"></span>
+    <p id="errMsg"></p>
+    <p class="how" id="errHow"></p>
+    <div class="acts" id="errActs"></div>
+  </div>
+</div></div></div>
+
+<script>
+var E={
+  type:{tag:"Not a PDF or .txt",msg:"“photo-cv.docx” isn't a PDF or a .txt file.",how:"Save your CV as a PDF or plain text, then choose it.",acts:[]},
+  size:{tag:"Over 5 MB",msg:"“cv-scan.pdf” is 12 MB, over the 5 MB limit.",how:"Try a smaller PDF, or save your CV as a .txt file.",acts:[]},
+  unreadable:{tag:"Couldn't read it",msg:"We couldn't read this file.",how:"Try a PDF or a .txt file under 5 MB. If it's a scan, a clearer copy may work.",acts:[]},
+  nokey:{tag:"No Gemini key",msg:"The app has no Gemini key yet, so it can't read your CV.",how:"Add <code>GEMINI_API_KEY</code> to <code>.env.local</code> (see README), restart the app, then try again.",acts:["Try again"]},
+  limit:{tag:"Free limit reached",msg:"Google's free Gemini limit is used up for the moment.",how:"Wait a minute, then try again. Your file is still here.",acts:["Try again"]},
+  offline:{tag:"Can't reach Gemini",msg:"We couldn't reach Gemini to read your CV.",how:"Check your internet connection, then try again. Your file is still here.",acts:["Try again"]},
+  bad:{tag:"Answer incomplete",msg:"Gemini read your CV, but its answer came back incomplete.",how:"Try again; it usually works the second time.",acts:["Try again"]},
+  notdoc:{tag:"Not a physician's CV",msg:"This doesn't look like a physician's CV.",how:"No profile was made. Choose your own CV as a PDF or .txt file.",acts:[],choose:"Choose another file"}
+};
+function show(s){
+  document.querySelectorAll('.states button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.s===s)});
+  var reading=s==='reading', e=E[s];
+  document.getElementById('pick').hidden=reading;
+  document.getElementById('read').hidden=!reading;
+  document.getElementById('drop').classList.toggle('over',s==='over');
+  document.getElementById('dropText').textContent=s==='over'?'Drop to read it':(e?'Drop another file here':'Drop your CV here');
+  var err=document.getElementById('err'); err.hidden=!e;
+  if(e){
+    document.getElementById('errTag').textContent=e.tag;
+    document.getElementById('errMsg').textContent=e.msg;
+    document.getElementById('errHow').innerHTML=e.how;
+    var a=document.getElementById('errActs'); a.innerHTML='';
+    e.acts.forEach(function(t){var b=document.createElement('button');b.className='pill main sm';b.textContent=t;a.appendChild(b)});
+    a.hidden=!e.acts.length;
+    document.getElementById('choose').textContent=e.choose||(e.acts.length?'Choose another file':'Choose a file');
+    document.getElementById('choose').className=e.acts.length?'pill glass':'pill main';
+  }else{
+    document.getElementById('choose').textContent='Choose a file';
+    document.getElementById('choose').className='pill main';
+  }
+}
+document.querySelectorAll('.states button').forEach(function(b){b.onclick=function(){show(b.dataset.s)}});
+document.getElementById('theme').onclick=function(){var r=document.documentElement;var l=r.dataset.theme==='light';r.dataset.theme=l?'dark':'light';this.textContent=l?'Light':'Dark';};
+show('empty');
+</script>
+</body>
+</html>
