@@ -87,7 +87,7 @@ function inferredReasons(raw: Raw<unknown>, value: string, info: RewriteInfo): s
 }
 
 function finish<T>(raw: Raw<unknown>, value: T, info: RewriteInfo, extraReasons: string[] = []): Field<T> {
-  const reasons = [...info.reasons, ...extraReasons].map(plainReason);
+  const reasons = [...info.reasons, ...extraReasons];
   const state = reasons.length > 0 ? "check" : "from_cv";
   const field: Field<T> = { value, state, origin: info.rewritten ? "rewritten" : "cv" };
   const original = asText(raw.original) || asText(raw.source);
@@ -133,7 +133,7 @@ function splitItems<V extends { name: string }>(items: Raw<V>[] | null): Raw<V>[
     if (!item.value) return [item];
     const parts = splitCombined(item.value.name);
     if (parts.length === 1) return [item];
-    return parts.map((name) => ({ ...item, value: { ...item.value, name }, original: null, uncertain: null }) as Raw<V>);
+    return parts.map((name) => ({ ...item, value: { ...item.value, name }, original: null }) as Raw<V>);
   });
 }
 
@@ -258,8 +258,8 @@ export function buildProfile(rawAnswer: RawExtraction, options: BuildOptions = {
   profile.clinical.subspecialty = textField(raw.subspecialty, null, true);
   profile.clinical.boards = toList(raw.boards, (r, v): Field<Board> => {
     const info = rewriteInfo(r, v.board, "board");
-    // D-041: "awaiting" or "pending" on the CV line means the exam was taken, whatever the model read, except a board it read as certified.
-    const status = v.status !== "certified" && saysPending(r.source) ? "eligible_exam_pending" : v.status;
+    // D-041: "awaiting" or "pending" on the CV line means the exam was taken, whatever the model read.
+    const status = saysPending(r.source) ? "eligible_exam_pending" : v.status;
     const stale = status === "eligible_exam_pending" ? pendingReasons(info, v.year, r.source) : [];
     return finish(r, { board: v.board.trim(), specialty: v.specialty.trim(), status, year: v.year }, info, stale);
   });

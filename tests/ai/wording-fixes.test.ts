@@ -27,11 +27,11 @@ describe("47. 'awaiting' or 'pending' on a board line means exam taken, result p
     // D-039 still applies to it: pending more than 12 months.
     expect(profile.clinical.boards.items[0].state).toBe("check");
   });
-  it("a board the AI read as certified is left alone", async () => {
+  it("applies to a board the AI read as certified too, as D-041 says", async () => {
     const answer = answerFor("cv-02-rafael-montes-vega");
     answer.boards[0].value.status = "certified";
     const profile = await profileFrom("cv-02-rafael-montes-vega", answer);
-    expect(profile.clinical.boards.items[0].value?.status).toBe("certified");
+    expect(profile.clinical.boards.items[0].value?.status).toBe("eligible_exam_pending");
   });
   it("a board line without those words keeps what the AI read", async () => {
     const answer = answerFor("cv-02-rafael-montes-vega");
@@ -106,6 +106,23 @@ describe("51. every reason says 'you' in plain words", () => {
   it("rewrites 'the candidate' and code names", () => {
     expect(plainReason("The candidate has in_training status.")).toBe("You have in training status.");
     expect(plainReason("Board is eligible_exam_pending; the candidate's exam.")).toBe("Board is exam taken, result pending; your exam.");
+  });
+  it("leaves quoted CV text alone and does not double 'board'", () => {
+    expect(plainReason('Your CV says "Board eligible, ABEM". You are board eligible.')).toBe('Your CV says "Board eligible, ABEM". You are board eligible.');
+    expect(plainReason('Your CV line "skills: thora, vent mgmt. bedside US" is odd. the candidate was sure.')).toBe(
+      'Your CV line "skills: thora, vent mgmt. bedside US" is odd. You were sure.',
+    );
+  });
+  it("keeps the tense of 'candidate was' and 'candidate had'", () => {
+    expect(plainReason("The candidate was certified in 2019.")).toBe("You were certified in 2019.");
+    expect(plainReason("The candidate had a licence.")).toBe("You had a licence.");
+  });
+  it("a flagged combined item stays Please check after the split", async () => {
+    const answer = answerFor("cv-01-camille-fortier");
+    const line = "Stress echocardiography and exercise stress testing";
+    answer.procedures = [{ value: { name: line, level: "normal" }, source: line, original: null, uncertain: "Maybe only observed." }];
+    const profile = await profileFrom("cv-01-camille-fortier", answer);
+    expect(profile.skills.procedures.items.map((i) => i.state)).toEqual(["check", "check"]);
   });
   it("an AI 'uncertain' sentence reaches the profile without 'candidate' or a code name", async () => {
     const answer = answerFor("cv-02-rafael-montes-vega");

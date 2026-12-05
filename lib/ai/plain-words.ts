@@ -5,7 +5,6 @@
 const CODE_NAMES: Record<string, string> = {
   eligible_exam_pending: "exam taken, result pending",
   in_training: "in training",
-  eligible: "board eligible",
   citizen_or_green_card: "citizen or green card holder",
   needs_h1b: "needs an H-1B visa",
   needs_j1_waiver: "needs a J-1 waiver",
@@ -18,8 +17,10 @@ const CODE_NAMES: Record<string, string> = {
 
 const THIRD_PERSON: [RegExp, string][] = [
   [/\b(?:the |this )?candidate(?:'s|’s)\b/gi, "your"],
-  [/\b(?:the |this )?candidate (?:is|was)\b/gi, "you are"],
-  [/\b(?:the |this )?candidate (?:has|had)\b/gi, "you have"],
+  [/\b(?:the |this )?candidate is\b/gi, "you are"],
+  [/\b(?:the |this )?candidate was\b/gi, "you were"],
+  [/\b(?:the |this )?candidate has\b/gi, "you have"],
+  [/\b(?:the |this )?candidate had\b/gi, "you had"],
   [/\b(?:the |this )?candidate (?:does|did)\b/gi, "you do"],
   [/\b(?:the |this )?candidates\b/gi, "you"],
   [/\b(?:the |this )?candidate\b/gi, "you"],
@@ -31,12 +32,20 @@ function capitalise(text: string): string {
 
 /** The reason in plain words: no code names, no "candidate". */
 export function plainReason(text: string): string {
+  // Text inside quotation marks is the CV's own wording (D-006) and is never touched.
+  return text
+    .split(/("[^"]*"|“[^”]*”)/)
+    .map((part, i) => (i % 2 === 1 ? part : plainUnquoted(part)))
+    .join("");
+}
+
+function plainUnquoted(text: string): string {
   let out = text;
   for (const [code, words] of Object.entries(CODE_NAMES)) out = out.replace(new RegExp(`\\b${code}\\b`, "g"), words);
   // Any other snake_case code name becomes spaced words.
   out = out.replace(/\b[a-z]+(?:_[a-z0-9]+)+\b/g, (m) => m.replace(/_/g, " "));
   for (const [pattern, replacement] of THIRD_PERSON) out = out.replace(pattern, replacement);
-  return capitalise(out);
+  return out === text ? text : capitalise(out);
 }
 
 /**

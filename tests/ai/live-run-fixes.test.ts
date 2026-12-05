@@ -120,6 +120,7 @@ describe("3. anything still pending more than 12 months after its date is Please
   it("only boards awaiting a result and pending licences are looked at", async () => {
     const answer = stripAi(rafaelAnswer());
     answer.boards[0].value.status = "certified";
+    answer.boards[0].source = "ABIM exam 08/2023 (certified)";
     const profile = await profileFrom(answer);
     expect(profile.clinical.boards.items[0].state).toBe("from_cv");
   });
