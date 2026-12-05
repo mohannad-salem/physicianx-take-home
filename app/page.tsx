@@ -1,5 +1,5 @@
 import { ThemeSwitch } from "@/components/theme-switch";
-import { UploadScreen } from "@/components/upload-screen";
+import { HomeScreen } from "@/components/home-screen";
 
 export default function Home() {
   return (
@@ -9,7 +9,7 @@ export default function Home() {
         <span className="flex-1" />
         <ThemeSwitch />
       </header>
-      <UploadScreen />
+      <HomeScreen />
     </main>
   );
 }
