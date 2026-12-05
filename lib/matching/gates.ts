@@ -2,6 +2,10 @@ import { periodEnd, periodStart, stateName, totalMonths, type BoardStatus, type 
 import { holds, sameSpecialty } from "./text";
 import type { GateResult, GateStatus, Job } from "./types";
 
+// Choices Mohannad approved on PR 3 (option A each time): the board gate counts only boards in the
+// job's specialty and treats a resident by their finish date; subspecialty names match when the
+// physician's name contains the job's name as whole words; ECFMG plays no part in the visa gate.
+//
 // The gates (D-012, D-020): each is passed, partial (a gap the physician can fix, flat -10 points)
 // or blocked (a dead end). Employment type is passed or blocked only.
 
