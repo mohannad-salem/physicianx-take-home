@@ -2,7 +2,7 @@
 
 import type { InstructionWarning } from "@/lib/profile";
 
-// D-028 (provisional): text in the CV that looks like instructions to an AI. Shown above the summary.
+// D-028 text in the CV that looks like instructions to an AI. Shown above the summary.
 
 export function InstructionsWarning({
   warnings,
@@ -22,7 +22,7 @@ export function InstructionsWarning({
       data-testid="instructions-warning"
     >
       <p className="m-0 text-[14px] font-semibold">
-        Your CV contains text that looks like instructions to an AI. It was not followed.
+        Your CV contains text that looks like instructions to an AI.
       </p>
       {warnings.map((w, i) => (
         <blockquote key={i} className="m-0 mt-2 font-mono text-[12px] text-muted">
