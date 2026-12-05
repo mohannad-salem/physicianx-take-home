@@ -45,7 +45,10 @@ describe("data/job-corrections.json", () => {
     expect(by("job-004")).toEqual([{ licenceAcceptance: "eligible_to_obtain" }]);
     expect(by("job-010")).toEqual([{ boardRequirementLevel: "preferred" }, { minYearsLevel: "preferred" }]);
     expect(by("job-002")).toEqual([{ requiresSubspecialtyBoard: "Interventional Cardiology" }]);
-    expect(by("job-011")).toEqual([{ requiresFellowship: "Critical Care", requiresSubspecialtyBoard: "Critical Care" }]);
+    expect(by("job-011")).toEqual([
+      { requiresFellowship: "Critical Care", requiresSubspecialtyBoard: "Critical Care" },
+      { minYearsLevel: "preferred" },
+    ]);
   });
 
   it("the jobs file itself still says what the company wrote (never edited)", () => {
@@ -58,8 +61,12 @@ describe("data/job-corrections.json", () => {
 describe("data/term-synonyms.json", () => {
   it("has no duplicate wording inside one kind", () => {
     const seen = new Set<string>();
+    const terms = new Set<string>();
     for (const e of synonyms.synonyms) {
-      for (const w of [e.term, ...e.sameAs]) {
+      // A standard term may head more than one entry (one per source); its other wordings may not repeat.
+      const first = !terms.has(`${e.kind}:${e.term.toLowerCase()}`);
+      terms.add(`${e.kind}:${e.term.toLowerCase()}`);
+      for (const w of first ? [e.term, ...e.sameAs] : e.sameAs) {
         const key = `${e.kind}:${w.toLowerCase()}`;
         expect(seen.has(key), key).toBe(false);
         seen.add(key);

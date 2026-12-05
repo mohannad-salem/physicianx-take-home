@@ -196,6 +196,24 @@
       ],
       "source": "docs/decisions.md D-021",
       "quote": "\"intubation\" = endotracheal intubation"
+    },
+    {
+      "kind": "procedure",
+      "term": "transesophageal echocardiography",
+      "sameAs": [
+        "transesophageal echo"
+      ],
+      "source": "Mohannad's review of PR 2",
+      "quote": "procedure 'transesophageal echo' = transesophageal echocardiography (job-001's wording)"
+    },
+    {
+      "kind": "skill",
+      "term": "vent management",
+      "sameAs": [
+        "ventilator management"
+      ],
+      "source": "Mohannad's review of PR 2",
+      "quote": "skill 'ventilator management' = vent management (job-011's wording)"
     }
   ]
 }

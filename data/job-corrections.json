@@ -2,7 +2,7 @@
   "_notes": [
     "Hand-checked job corrections (D-007). starter-pack/jobs.json is never edited; lib/matching applies these on top of it.",
     "change keys: licenceAcceptance (eligible_to_obtain), boardRequirementLevel (required or preferred), minYearsLevel (required or preferred), requiresSubspecialtyBoard (name), requiresFellowship (name).",
-    "job-010 has two entries because its board and its minimum years each rest on a different description sentence. Every quote is copied word for word from the job's description; a test checks that."
+    "job-010 and job-011 each have two entries because their board or fellowship and their minimum years rest on different description sentences. Every quote is copied word for word from the job's description; a test checks that."
   ],
   "corrections": [
     {
@@ -50,6 +50,15 @@
       "quote": "Critical care fellowship training and board certification in critical care (or equivalent) are required.",
       "source": "docs/decisions.md D-007",
       "note": "The job needs a critical care fellowship and critical care boards."
+    },
+    {
+      "jobId": "job-011",
+      "change": {
+        "minYearsLevel": "preferred"
+      },
+      "quote": "Two or more years of attending ICU experience preferred.",
+      "source": "Mohannad's review of PR 2 (D-007 missed it)",
+      "note": "minYearsExperience is 2; the description says preferred."
     }
   ]
 }

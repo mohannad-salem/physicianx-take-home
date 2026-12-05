@@ -36,6 +36,8 @@ describe("rewrite check", () => {
     expect(canonicalTerm("Central Venous Catheter")).toBe("central venous catheter");
     expect(canonicalTerm("intubation")).toBe("endotracheal intubation");
     expect(canonicalTerm("bedside ultrasound")).toBe(canonicalTerm("US"));
+    expect(canonicalTerm("ventilator management")).toBe(canonicalTerm("vent mgmt"));
+    expect(canonicalTerm("transesophageal echo")).toBe("transesophageal echocardiography");
     expect(canonicalTerm("something new")).toBe("something new");
   });
 
