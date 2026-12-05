@@ -9,7 +9,7 @@ import { summarise, type Profile } from "@/lib/profile";
 const STEPS = ["Reading your CV", "Pulling out your training and licences", "Checking what's unclear"];
 // The server gives no progress, so the steps follow the clock: the first is done after 2 s, the second after 7 s.
 const STEP_AT = [2, 7];
-const RETRYABLE: CvErrorKind[] = ["no_key", "free_limit", "cannot_reach_gemini", "incomplete_answer"];
+const RETRYABLE: CvErrorKind[] = ["no_key", "free_limit", "gemini_busy", "cannot_reach_gemini", "incomplete_answer"];
 
 type State =
   | { kind: "idle" }

@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ExperienceFitResponse, ExperienceFitSuccess, FitAdjustment } from "../ai/contract";
+import type { ExperienceFitResponse, ExperienceFitSuccess, FitAdjustment, FitRole } from "../ai/contract";
 import { applyAiChange, changeIsApplied, type Profile } from "../profile";
-import { experienceBullets, fingerprint } from "./fingerprint";
+import { experienceRoles, fingerprint } from "./fingerprint";
 import { changeKey, loadDismissed, loadFit, saveDismissed, saveFit } from "./storage";
 
 // What the AI thinks about the physician's experience (D-018). lib/profile/ keeps only what the
@@ -36,12 +36,12 @@ export interface ExperienceFit {
   dismiss(adjustment: FitAdjustment): void;
 }
 
-async function callRoute(bullets: string[], fetchImpl: typeof fetch, signal: AbortSignal): Promise<ExperienceFitSuccess | null> {
+async function callRoute(roles: FitRole[], fetchImpl: typeof fetch, signal: AbortSignal): Promise<ExperienceFitSuccess | null> {
   try {
     const res = await fetchImpl("/api/experience-fit", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ bullets }),
+      body: JSON.stringify({ roles }),
       signal,
     });
     const body = (await res.json()) as ExperienceFitResponse;
@@ -59,8 +59,8 @@ export function useExperienceFit(
   const debounceMs = options.debounceMs ?? DEBOUNCE_MS;
   const fetchImpl = options.fetchImpl;
 
-  const bullets = useMemo(() => (profile ? experienceBullets(profile) : []), [profile]);
-  const fp = useMemo(() => fingerprint(bullets), [bullets]);
+  const roles = useMemo(() => (profile ? experienceRoles(profile) : []), [profile]);
+  const fp = useMemo(() => fingerprint(roles), [roles]);
   const hasProfile = profile !== null;
 
   const [result, setResult] = useState<ExperienceFitSuccess | null>(null);
@@ -79,7 +79,7 @@ export function useExperienceFit(
   });
 
   useEffect(() => {
-    if (!hasProfile || bullets.length === 0) return;
+    if (!hasProfile || roles.length === 0) return;
     const controller = new AbortController();
     // The saved result is looked at inside the timer too, so identical text never calls the route.
     const wait = hasRun.current ? debounceMs : 0;
@@ -92,7 +92,7 @@ export function useExperienceFit(
         return;
       }
       const f = fetchImpl ?? globalThis.fetch.bind(globalThis);
-      const got = await callRoute(bullets, f, controller.signal);
+      const got = await callRoute(roles, f, controller.signal);
       if (controller.signal.aborted) return;
       hasRun.current = true;
       if (got) {
@@ -107,10 +107,10 @@ export function useExperienceFit(
       clearTimeout(timer);
       controller.abort();
     };
-  }, [hasProfile, bullets, fp, debounceMs, fetchImpl]);
+  }, [hasProfile, roles, fp, debounceMs, fetchImpl]);
 
   const status: FitStatus =
-    bullets.length === 0 ? "idle" : settled?.fp !== fp ? "updating" : settled.ok ? "ready" : "unavailable";
+    roles.length === 0 ? "idle" : settled?.fp !== fp ? "updating" : settled.ok ? "ready" : "unavailable";
 
   const dismissChange = useCallback((change: FitAdjustment["change"]) => {
     const key = changeKey(change);

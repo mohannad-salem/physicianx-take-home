@@ -61,6 +61,11 @@ export const ERROR_COPY: Record<CvErrorKind, { tag: string; message: string; how
     message: "Google's free Gemini limit is used up for the moment.",
     how: "Wait a minute, then try again. Your file is still here.",
   },
+  gemini_busy: {
+    tag: "Gemini is busy",
+    message: "Gemini is busy right now.",
+    how: "Wait a minute, then try again.",
+  },
   cannot_reach_gemini: {
     tag: "Can't reach Gemini",
     message: "We couldn't reach Gemini to read your CV.",
@@ -79,11 +84,17 @@ export const ERROR_COPY: Record<CvErrorKind, { tag: string; message: string; how
 };
 
 // --- /api/experience-fit --------------------------------------------------------------------
-// POST application/json: { bullets: string[] }, the reviewed experience bullets and nothing else.
-// The server adds the 12 jobs itself.
+// POST application/json: { roles: FitRole[] }, each reviewed role's title, organisation and bullets,
+// and nothing else. The server adds the 12 jobs itself. A quote may come from any of the three.
+
+export interface FitRole {
+  role: string;
+  organisation: string;
+  bullets: string[];
+}
 
 export interface ExperienceFitRequest {
-  bullets: string[];
+  roles: FitRole[];
 }
 
 export type ExperienceLevel = "none" | "some" | "good" | "strong";
@@ -103,7 +114,7 @@ export const MAX_ADJUSTMENT_TOTAL = 5;
 export interface JobFit {
   jobId: string;
   level: ExperienceLevel;
-  /** A word-for-word quote from one bullet; null only when the level is "none". */
+  /** A word-for-word quote from one role title, organisation or bullet; null only when the level is "none". */
   quote: string | null;
 }
 
@@ -111,7 +122,7 @@ export interface FitAdjustment {
   jobId: string;
   /** -5 to +5 */
   points: number;
-  /** Word for word from one bullet. */
+  /** Word for word from one role title, organisation or bullet. */
   quote: string;
   /** The rule the AI thinks undersells or oversells this physician, in plain words. */
   ruleDisagreedWith: string;

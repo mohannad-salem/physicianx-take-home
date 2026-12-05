@@ -80,7 +80,7 @@ describe("POST /api/extract", () => {
 describe("POST /api/experience-fit", () => {
   it("returns a level for each of the 12 jobs", async () => {
     client = fakeGemini(fakeFitAnswer("cv-02-rafael-montes-vega"));
-    const res = await experienceFit(fitRequest({ bullets: ["~ census 14-18, nights mix"] }));
+    const res = await experienceFit(fitRequest({ roles: [{ role: "Hospitalist (locums)", organisation: "Various NJ sites", bullets: ["~ census 14-18, nights mix"] }] }));
     const body = await res.json();
     expect(res.status).toBe(200);
     expect(body.perJob).toHaveLength(12);
@@ -88,14 +88,14 @@ describe("POST /api/experience-fit", () => {
   });
 
   it("with no key it answers 'no Gemini key'", async () => {
-    const res = await experienceFit(fitRequest({ bullets: ["Placed central lines"] }));
+    const res = await experienceFit(fitRequest({ roles: [{ role: "Hospitalist", organisation: "X", bullets: ["Placed central lines"] }] }));
     expect(res.status).toBe(503);
     expect((await res.json()).error.kind).toBe("no_key");
   });
 
   it("ignores a body that isn't the expected shape: nothing to rate, and no call", async () => {
     client = fakeGemini("{}");
-    for (const body of ["not json", { bullets: "text" }, { jobs: [] }, { bullets: [1, null] }]) {
+    for (const body of ["not json", { bullets: "text" }, { roles: "text" }, { jobs: [] }, { roles: [1, null, { role: 1 }] }]) {
       const res = await experienceFit(fitRequest(body));
       const json = await res.json();
       expect(json.ok).toBe(true);

@@ -4,6 +4,7 @@ import {
   MAX_ADJUSTMENT_TOTAL,
   type ExperienceFitResponse,
   type ExperienceFitSuccess,
+  type FitRole,
   type ExperienceLevel,
   type FitAdjustment,
   type JobFit,
@@ -15,9 +16,9 @@ import { FIT_SYSTEM, fitParts } from "./prompts";
 import { findQuote } from "./quotes";
 import { RawAdjustmentSchema, RawFitEnvelopeSchema, RawJobFitSchema } from "./schemas";
 
-// Experience fit (D-003, D-004, D-006): one call for all 12 jobs at temperature 0, sent only the
-// reviewed experience bullets and the jobs. Nothing the model says counts until its quote is found
-// word for word in the bullets.
+// Experience fit (D-003, D-004, D-006): one call for all 12 jobs at temperature 0, sent only each
+// reviewed role's title, organisation and bullets, and the jobs. Nothing the model says counts until
+// its quote is found word for word in one of those texts.
 
 export interface FitDeps {
   client?: () => GeminiClient;
@@ -32,7 +33,7 @@ function noneForAll(jobs: readonly JobForAi[]): ExperienceFitSuccess {
   return { ok: true, perJob: jobs.map((j) => ({ jobId: j.id, level: "none", quote: null })), adjustments: [] };
 }
 
-/** Checks the model's answer against the bullets and the fixed lists (criterion 34). */
+/** Checks the model's answer against the quotable texts (role titles, organisations, bullets) and the fixed lists (criterion 34). */
 export function checkFitAnswer(json: unknown, bullets: readonly string[], jobs: readonly JobForAi[]): ExperienceFitSuccess {
   const envelope = RawFitEnvelopeSchema.safeParse(json);
   if (!envelope.success) throw new AiError("incomplete_answer");
@@ -80,9 +81,25 @@ export function checkFitAnswer(json: unknown, bullets: readonly string[], jobs: 
   return { ok: true, perJob, adjustments };
 }
 
-export async function runExperienceFit(bullets: readonly string[], deps: FitDeps = {}): Promise<ExperienceFitSuccess> {
+/** Trims every text and drops roles with nothing in them. */
+export function cleanRoles(roles: readonly FitRole[]): FitRole[] {
+  return roles
+    .map((r) => ({
+      role: r.role.trim(),
+      organisation: r.organisation.trim(),
+      bullets: r.bullets.map((b) => b.trim()).filter(Boolean),
+    }))
+    .filter((r) => r.role || r.organisation || r.bullets.length > 0);
+}
+
+/** Every text a quote may come from: each role's title, organisation and bullets. */
+export function quotableTexts(roles: readonly FitRole[]): string[] {
+  return roles.flatMap((r) => [r.role, r.organisation, ...r.bullets]).filter(Boolean);
+}
+
+export async function runExperienceFit(roles: readonly FitRole[], deps: FitDeps = {}): Promise<ExperienceFitSuccess> {
   const jobs = deps.jobs ?? loadJobsForAi();
-  const clean = bullets.map((b) => b.trim()).filter(Boolean);
+  const clean = cleanRoles(roles);
   if (clean.length === 0) return noneForAll(jobs);
 
   const client = (deps.client ?? createGeminiClient)();
@@ -93,19 +110,19 @@ export async function runExperienceFit(bullets: readonly string[], deps: FitDeps
   } catch {
     throw new AiError("incomplete_answer");
   }
-  return checkFitAnswer(json, clean, jobs);
+  return checkFitAnswer(json, quotableTexts(clean), jobs);
 }
 
 /**
  * What /api/experience-fit returns: the checked result, or one named failure. Only the four
  * Gemini kinds can happen here; any other reads as "can't reach Gemini".
  */
-export async function experienceFitResponse(bullets: readonly string[], deps: FitDeps = {}): Promise<ExperienceFitResponse> {
+export async function experienceFitResponse(roles: readonly FitRole[], deps: FitDeps = {}): Promise<ExperienceFitResponse> {
   try {
-    return await runExperienceFit(bullets, deps);
+    return await runExperienceFit(roles, deps);
   } catch (err) {
     const kind = classifyError(err);
-    const fromGemini = kind === "no_key" || kind === "free_limit" || kind === "cannot_reach_gemini" || kind === "incomplete_answer";
+    const fromGemini = kind === "no_key" || kind === "free_limit" || kind === "gemini_busy" || kind === "cannot_reach_gemini" || kind === "incomplete_answer";
     return failureBody(fromGemini ? kind : "cannot_reach_gemini");
   }
 }
