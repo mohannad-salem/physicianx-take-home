@@ -71,6 +71,18 @@ function rewriteInfo(
   };
 }
 
+/**
+ * D-022 to D-024: a skill, procedure or subspecialty that isn't in its own CV line, and isn't a
+ * trusted rewrite, was inferred. Code asks about it whatever the model says, so a model that
+ * leaves out "original" or "uncertain" can't make a guess quiet. "none" is an absence, not a guess.
+ */
+function inferredReasons(raw: Raw<unknown>, value: string, info: RewriteInfo): string[] {
+  if (info.rewritten || info.reasons.length > 0) return [];
+  if (normaliseTerm(value) === "none") return [];
+  if (normaliseTerm(asText(raw.source)).includes(normaliseTerm(value))) return [];
+  return [`"${value}" isn't written on your CV${asText(raw.source) ? ` line "${asText(raw.source)}"` : ""}, so we inferred it. Is that right?`];
+}
+
 function finish<T>(raw: Raw<unknown>, value: T, info: RewriteInfo, extraReasons: string[] = []): Field<T> {
   const reasons = [...info.reasons, ...extraReasons];
   const state = reasons.length > 0 ? "check" : "from_cv";
@@ -88,10 +100,11 @@ const sameState = (original: string, value: string) => {
   return a !== null && a === value.toUpperCase();
 };
 
-function textField(raw: Raw<string>, kind: SynonymKind | null = null): Field<string> {
+function textField(raw: Raw<string>, kind: SynonymKind | null = null, mustBeOnCv = false): Field<string> {
   const value = asText(raw.value);
   if (!value) return missingField();
-  return finish(raw, value, rewriteInfo(raw, value, kind));
+  const info = rewriteInfo(raw, value, kind);
+  return finish(raw, value, info, mustBeOnCv ? inferredReasons(raw, value, info) : []);
 }
 
 function boolField(raw: Raw<boolean>): Field<boolean> {
@@ -115,7 +128,8 @@ function toList<R, T>(items: Raw<R>[] | null, build: (raw: Raw<R>, value: R) => 
 function skillItem(kind: "skill" | "procedure") {
   return (raw: Raw<{ name: string; level: "normal" | "limited" }>, v: { name: string; level: "normal" | "limited" }): Field<Skill> => {
     const name = v.name.trim();
-    return finish(raw, { name, level: v.level }, rewriteInfo(raw, name, kind));
+    const info = rewriteInfo(raw, name, kind);
+    return finish(raw, { name, level: v.level }, info, inferredReasons(raw, name, info));
   };
 }
 
@@ -185,7 +199,7 @@ export function buildProfile(raw: RawExtraction, options: BuildOptions = {}): Pr
 
   // Clinical
   profile.clinical.primarySpecialty = textField(raw.primarySpecialty);
-  profile.clinical.subspecialty = textField(raw.subspecialty);
+  profile.clinical.subspecialty = textField(raw.subspecialty, null, true);
   profile.clinical.boards = toList(raw.boards, (r, v): Field<Board> =>
     finish(r, { board: v.board.trim(), specialty: v.specialty.trim(), status: v.status, year: v.year }, rewriteInfo(r, v.board, "board")),
   );

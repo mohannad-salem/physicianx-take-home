@@ -152,3 +152,38 @@ describe("states are set by code (criteria 10 to 15)", () => {
     expect(profile.eligibility.ecfmgCertified.state).toBe("missing");
   });
 });
+
+describe("code catches guesses the model leaves quiet (D-022 to D-024)", () => {
+  const run = async (edit: (a: any) => void) => { // eslint-disable-line @typescript-eslint/no-explicit-any
+    const answer = JSON.parse(fakeExtractAnswer("cv-02-rafael-montes-vega"));
+    edit(answer);
+    return extractProfile(
+      { name: "cv.txt", type: "text/plain", bytes: new TextEncoder().encode(cvText("cv-02-rafael-montes-vega")) },
+      { client: () => fakeGemini(JSON.stringify(answer)), today: TODAY },
+    );
+  };
+
+  it("'inpatient medicine' and 'Hospital Medicine' stay Please check with original and uncertain left out", async () => {
+    const profile = await run((a) => {
+      for (const f of [a.skills[0], a.subspecialty]) {
+        f.original = null;
+        f.uncertain = null;
+      }
+    });
+    expect(profile.skills.skills.items[0]).toMatchObject({ value: { name: "inpatient medicine" }, state: "check" });
+    expect(profile.clinical.subspecialty).toMatchObject({ value: "Hospital Medicine", state: "check" });
+  });
+
+  it("the same holds when the model gives no source at all", async () => {
+    const profile = await run((a) => {
+      for (const f of [a.skills[0], a.subspecialty]) Object.assign(f, { original: null, uncertain: null, source: null });
+    });
+    expect(profile.skills.skills.items[0].state).toBe("check");
+    expect(profile.clinical.subspecialty.state).toBe("check");
+  });
+
+  it("a skill that is written on its CV line stays quiet", async () => {
+    const profile = await run(() => {});
+    expect(profile.skills.skills.items.find((i) => i.value?.name === "ACLS")?.state).toBe("from_cv");
+  });
+});
