@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import jobsFile from "@/starter-pack/jobs.json";
 import { track } from "@/lib/analytics";
 import {
@@ -27,6 +27,7 @@ import {
   type Profile,
 } from "@/lib/profile";
 import { FieldRow } from "./field-row";
+import { MatchesPanel } from "./matches/matches-panel";
 import { InstructionsWarning } from "./instructions-warning";
 import { StartOver } from "./start-over";
 
@@ -48,21 +49,22 @@ function showField(id: string): void {
 /**
  * The profile column of the review screen: name, summary, hidden-instructions box, the seven
  * groups with every field in its state, "Next to check" and "Start over". Every edit is saved at
- * once. `aside` is where the matches panel goes.
+ * once. The matches panel sits beside it (below it on a phone) and reads the same live profile.
  */
 export function ReviewScreen({
   initialProfile,
   onStartOver,
-  aside,
 }: {
   initialProfile: Profile;
   onStartOver: () => void;
-  aside?: ReactNode;
 }) {
   const [profile, setProfile] = useState(initialProfile);
   const latest = useRef(initialProfile);
   const [ring, setRing] = useState<string | null>(null);
   const [openEditor, setOpenEditor] = useState<string | null>(null);
+  // For the match_opened event (criterion 39): when this screen opened, and how many edits since.
+  const [openedAt] = useState(() => Date.now());
+  const edits = useRef(0);
 
   function commit(next: Profile) {
     const withYears = withYearsInPractice(next);
@@ -76,7 +78,20 @@ export function ReviewScreen({
     commit(result.profile);
     setRing(null);
     setOpenEditor(null);
-    if (result.changed) track("field_corrected", { field: id, stateBefore: result.stateBefore });
+    if (result.changed) {
+      edits.current += 1;
+      track("field_corrected", { field: id, stateBefore: result.stateBefore });
+    }
+  }
+
+  /** An accepted AI change from the matches panel: saved and shown like any other edit. */
+  function onAiChange(next: Profile) {
+    edits.current += 1;
+    commit(next);
+  }
+
+  function sessionStats() {
+    return { secondsSinceUpload: Math.round((Date.now() - openedAt) / 1000), edits: edits.current };
   }
 
   function onConfirm(id: string) {
@@ -187,7 +202,12 @@ export function ReviewScreen({
             </section>
           ))}
         </section>
-        {aside ?? null}
+        <MatchesPanel
+          profile={profile}
+          onProfileChange={onAiChange}
+          onJumpToField={showField}
+          getSessionStats={sessionStats}
+        />
       </div>
     </div>
   );
