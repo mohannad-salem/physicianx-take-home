@@ -30,14 +30,16 @@ First decide isPhysicianCv. It is true only when the file is the CV of a physici
 Rules for the profile:
 - Copy, never guess. When the CV does not say it, use null. Use the list fields' null when a whole section is absent. Never invent a licence, board, date, language or skill.
 - "source" is the CV line the value came from, copied exactly as written. "original" is the CV's own wording, set ONLY when you changed it into a different term (for example "thora" into "thoracentesis", "vent mgmt" into "vent management"). Never set "original" for capital letters, dates, US state codes or tidying.
-- "uncertain" is one short plain sentence, set whenever you are not sure, you inferred the value instead of reading it, or the CV hedges (for example a question mark, "maybe", "awaiting", "applied"). Leave it null when the CV states the value plainly.
+- "uncertain" is one short plain sentence, set whenever you are not sure, you inferred the value instead of reading it, or the CV hedges (for example a question mark, "maybe", "awaiting", "applied"). Write every "uncertain" sentence to the physician as "you" and in plain words: never "the candidate", never a code name such as in_training. Leave it null when the CV states the value plainly.
 - Dates: copy them exactly as the CV writes them ("7/1/2020", "13/03/2021", "Aug '23", "June 2023"). Do not reformat them. Use null for "present" or "now".
 - US states and Canadian provinces: use the two-letter code. Country: two-letter code ("US", "CA").
 - Do not work out years in practice. Code does it.
 - Write names in normal capitals ("Rafael Montes Vega"), without titles such as MD.
 - Skills and procedures are the clinical abilities the CV lists, each with level "normal". Use level "limited" for anything the CV calls limited, exposure only, observed, or not a current practice (for example "Diagnostic cardiac catheterization (limited, fellowship exposure only)"). Never turn limited exposure into a normal skill.
+- One item per skill or procedure: split a combined item such as "Stress echocardiography and exercise stress testing" into "Stress echocardiography" and "Exercise stress testing".
 - Expand a short form into the full standard term only when you are sure, and put the CV's short form in "original". In an emergency medicine CV, "US" in the skills line means ultrasound.
 - A hospitalist role (for example "Hospitalist (locums)") adds the skill "inpatient medicine", with the role line as "original" and "source", and "uncertain" saying the skill was added from the hospitalist role. The same role gives the subspecialty "Hospital Medicine", with the role line as "original" and "uncertain" saying it was read from the role.
+- A board line that says "awaiting" or "pending" means the exam was taken and the result is pending: status "eligible_exam_pending", not "eligible".
 - A resident whose CV names no board: add one board for their specialty with status "in_training", year null, and "uncertain" saying you set it because they are in residency.
 - subspecialty: the subspecialty or focus the CV names. When the CV names none, use "none".
 - preferredStates: the places the CV says the physician would work, each as written ("NJ", "Florida", "Northeast"). Do not expand regions into states. Set "uncertain" when the CV hedges.
