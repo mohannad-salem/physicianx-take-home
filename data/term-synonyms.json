@@ -1,7 +1,7 @@
 {
   "_notes": [
     "Hand-checked synonyms (D-021, D-023, D-024). This is the only list of rewrites that stay quiet. Mohannad checks every entry before this file is trusted.",
-    "kind is one of: skill, procedure, language, fluency, visa, board. Matching reads only skill and procedure pairs, together as one pool; the quiet-rewrite check reads the pair of the field's own kind.",
+    "kind is one of: skill, procedure, language, fluency, visa, board. Skill and procedure pairs are matched together as one pool (D-021); the quiet-rewrite check reads the pair of the field's own kind; the board gate reads board pairs to tell that a board's name and a job's specialty are the same (D-024: matching uses pairs of the right kind).",
     "term is the standard term; sameAs lists the other wordings that mean exactly the same. Each entry quotes the sentence it comes from.",
     "Never add subspecialty guesses (Hospitalist -> Hospital Medicine) or 'hospitalist' (D-022, D-024)."
   ],
@@ -214,6 +214,15 @@
       ],
       "source": "Mohannad's review of PR 2",
       "quote": "skill 'ventilator management' = vent management (job-011's wording)"
+    },
+    {
+      "kind": "board",
+      "term": "Cardiology",
+      "sameAs": [
+        "Cardiovascular Disease"
+      ],
+      "source": "Mohannad's answer A to question 1 on PR 3 (reviewer fix)",
+      "quote": "board 'Cardiovascular Disease' = Cardiology (Camille's ABIM board counts for cardiology jobs)"
     }
   ]
 }
