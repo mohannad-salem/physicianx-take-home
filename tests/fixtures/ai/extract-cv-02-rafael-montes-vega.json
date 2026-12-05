@@ -1,0 +1,338 @@
+{
+  "isPhysicianCv": true,
+  "suspectedInstructions": [],
+  "name": {
+    "value": "Rafael Montes Vega",
+    "source": "RAFAEL MONTES VEGA",
+    "original": null,
+    "uncertain": null
+  },
+  "email": {
+    "value": "r.montesvega@example.com",
+    "source": "r.montesvega@example.com",
+    "original": null,
+    "uncertain": null
+  },
+  "phone": {
+    "value": "973-555-0168",
+    "source": "973-555-0168",
+    "original": null,
+    "uncertain": null
+  },
+  "currentLocation": {
+    "value": {
+      "city": "Newark",
+      "stateOrProvince": "NJ",
+      "country": "US"
+    },
+    "source": "Ironbound, Newark NJ",
+    "original": null,
+    "uncertain": null
+  },
+  "primarySpecialty": {
+    "value": "Internal Medicine",
+    "source": "Internal Medicine / Hospitalist",
+    "original": null,
+    "uncertain": null
+  },
+  "subspecialty": {
+    "value": "Hospital Medicine",
+    "source": "Hospitalist (locums) Aug '23 - present",
+    "original": "Hospitalist (locums)",
+    "uncertain": "Your CV lists you as a hospitalist, so we read your subspecialty as Hospital Medicine."
+  },
+  "boards": [
+    {
+      "value": {
+        "board": "ABIM",
+        "specialty": "Internal Medicine",
+        "status": "eligible_exam_pending",
+        "year": 2023
+      },
+      "source": "ABIM exam 08/2023 - awaiting (eligible)",
+      "original": null,
+      "uncertain": "The CV says you were awaiting your result in 08/2023, over three years ago. Is it still pending?"
+    }
+  ],
+  "medicalDegree": {
+    "value": {
+      "school": "Facultad de Medicina, Instituto Cientifico del Magdalena, Bogota",
+      "year": 2016
+    },
+    "source": "08/2009 to 2016 M.D.",
+    "original": null,
+    "uncertain": null
+  },
+  "residency": {
+    "value": {
+      "program": "Ironbound Community Medical Center, Newark, NJ",
+      "specialty": "Internal Medicine",
+      "start": "7/1/2020",
+      "end": "June 2023"
+    },
+    "source": "7/1/2020 - June 2023",
+    "original": null,
+    "uncertain": null
+  },
+  "fellowships": {
+    "value": [],
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "inTraining": {
+    "value": {
+      "inTraining": false,
+      "pgyLevel": null,
+      "expectedFinish": null
+    },
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "experienceJobs": [
+    {
+      "value": {
+        "role": "Hospitalist (locums)",
+        "organisation": "Various NJ sites, mostly Inland Harbor Medical and Garden Park Community",
+        "start": "Aug '23",
+        "end": null,
+        "bullets": [
+          "~ census 14-18, nights mix"
+        ]
+      },
+      "source": "Hospitalist (locums) Aug '23 - present",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "role": "Research assistant (part-time)",
+        "organisation": "Metro Clinic Research Group, Newark",
+        "start": "13/03/2021",
+        "end": "11/2021",
+        "bullets": []
+      },
+      "source": "Research asst. (part-time, US) 13/03/2021-11/2021",
+      "original": null,
+      "uncertain": null
+    }
+  ],
+  "licences": [
+    {
+      "value": {
+        "state": "NJ",
+        "status": "active"
+      },
+      "source": "NJ lic. (active)",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "state": "PA",
+        "status": "pending"
+      },
+      "source": "applied PA 2024",
+      "original": null,
+      "uncertain": "The CV says you applied for a Pennsylvania licence in 2024. Is it still pending?"
+    }
+  ],
+  "citizenship": {
+    "value": null,
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "workAuthorisation": {
+    "value": "needs_j1_waiver",
+    "source": "J-1 (waiver needed)",
+    "original": "J-1 (waiver needed)",
+    "uncertain": null
+  },
+  "ecfmgCertified": {
+    "value": true,
+    "source": "ECFMG cert. 2019",
+    "original": null,
+    "uncertain": null
+  },
+  "skills": [
+    {
+      "value": {
+        "name": "inpatient medicine",
+        "level": "normal"
+      },
+      "source": "Hospitalist (locums) Aug '23 - present",
+      "original": "Hospitalist (locums)",
+      "uncertain": "Your CV lists hospitalist work, so we added inpatient medicine."
+    },
+    {
+      "value": {
+        "name": "vent management",
+        "level": "normal"
+      },
+      "source": "vent mgmt",
+      "original": "vent mgmt",
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "history and physical",
+        "level": "normal"
+      },
+      "source": "H&P",
+      "original": "H&P",
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "EKG interpretation",
+        "level": "normal"
+      },
+      "source": "EKG interp.",
+      "original": "EKG interp.",
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "ACLS",
+        "level": "normal"
+      },
+      "source": "ACLS/BLS/PALS",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "BLS",
+        "level": "normal"
+      },
+      "source": "ACLS/BLS/PALS",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "PALS",
+        "level": "normal"
+      },
+      "source": "ACLS/BLS/PALS",
+      "original": null,
+      "uncertain": null
+    }
+  ],
+  "procedures": [
+    {
+      "value": {
+        "name": "central venous catheter",
+        "level": "normal"
+      },
+      "source": "CVC",
+      "original": "CVC",
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "paracentesis",
+        "level": "normal"
+      },
+      "source": "paracentesis",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "thoracentesis",
+        "level": "normal"
+      },
+      "source": "thora",
+      "original": "thora",
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "lumbar puncture",
+        "level": "normal"
+      },
+      "source": "LP",
+      "original": "LP",
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "arterial line",
+        "level": "normal"
+      },
+      "source": "art. lines",
+      "original": "art. lines",
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "arterial blood gas",
+        "level": "normal"
+      },
+      "source": "ABG",
+      "original": "ABG",
+      "uncertain": null
+    }
+  ],
+  "languages": [
+    {
+      "value": {
+        "name": "Spanish",
+        "fluency": "native",
+        "nameWording": null,
+        "fluencyWording": null
+      },
+      "source": "Spanish (native)",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "English",
+        "fluency": "fluent",
+        "nameWording": null,
+        "fluencyWording": null
+      },
+      "source": "English (fluent)",
+      "original": null,
+      "uncertain": null
+    },
+    {
+      "value": {
+        "name": "Portuguese",
+        "fluency": "basic",
+        "nameWording": "Port.",
+        "fluencyWording": "some"
+      },
+      "source": "Port. (some)",
+      "original": "Port. (some)",
+      "uncertain": null
+    }
+  ],
+  "preferredStates": {
+    "value": [
+      "NJ",
+      "PA",
+      "NY",
+      "Florida"
+    ],
+    "source": "NJ/PA/NY or Florida? Open.",
+    "original": null,
+    "uncertain": "The CV ends this list with 'or Florida?'. Is Florida a place you would work?"
+  },
+  "employmentTypes": {
+    "value": null,
+    "source": null,
+    "original": null,
+    "uncertain": null
+  },
+  "openToRuralOrUnderserved": {
+    "value": true,
+    "source": "Underserved ok.",
+    "original": null,
+    "uncertain": null
+  }
+}
