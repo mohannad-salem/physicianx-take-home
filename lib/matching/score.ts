@@ -39,14 +39,17 @@ export function scoreJob(
   experienceFit: ExperienceFit | null,
   dismissals: readonly Dismissal[] = [],
 ): Omit<MatchResult, "rank"> {
-  const gates = runGates(profile, job);
+  const allGates = runGates(profile, job);
+  // D-043: when the specialty already blocks the job, the board gate is left out of what the physician sees.
+  const specialtyBlocked = allGates.some((g) => g.gate === "specialty" && g.result === "blocked");
+  const gates = specialtyBlocked ? allGates.filter((g) => g.gate !== "board") : allGates;
   const lines = fitLines(profile, job);
   const blockers = gates
     .filter((g) => g.result === "blocked")
     .sort((a, b) => BLOCKER_ORDER.indexOf(a.gate) - BLOCKER_ORDER.indexOf(b.gate));
   const blockedBy = blockers.map((g) => g.gate);
   const blocked = blockedBy.length > 0;
-  const partials = gates.filter((g) => g.result === "partial").length;
+  const partials = allGates.filter((g) => g.result === "partial").length;
   const partialPenalty = partials * PARTIAL_PENALTY;
   const fitTotal = lines.reduce((sum, l) => sum + l.points, 0);
   const rulesPoints = fitTotal - partialPenalty;
@@ -127,10 +130,16 @@ export function computeMatches(
   // Ties at the cap (or anywhere) go to the higher score before the cap, then job id so the order never shuffles.
   const order = (a: { percent: number; scoreBeforeCap: number; jobId: string }, b: { percent: number; scoreBeforeCap: number; jobId: string }) =>
     b.percent - a.percent || b.scoreBeforeCap - a.scoreBeforeCap || a.jobId.localeCompare(b.jobId);
+  // D-042: "Not a fit right now" puts jobs blocked only by fixable gates (licence, employment type) first,
+  // then the rest; within each group by score before the cap, then job id.
+  const FIXABLE: GateId[] = ["licence", "employmentType"];
+  const onlyFixable = (r: { blockedBy: GateId[] }) => r.blockedBy.every((g) => FIXABLE.includes(g));
+  const notAFitOrder = (a: Omit<MatchResult, "rank">, b: Omit<MatchResult, "rank">) =>
+    Number(onlyFixable(b)) - Number(onlyFixable(a)) || b.scoreBeforeCap - a.scoreBeforeCap || a.jobId.localeCompare(b.jobId);
   const rank = (group: "main" | "not_a_fit_now") =>
     scored
       .filter((r) => r.group === group)
-      .sort(order)
+      .sort(group === "main" ? order : notAFitOrder)
       .map((r, i): MatchResult => ({ ...r, rank: i + 1 }));
   const main = rank("main");
   const notAFit = rank("not_a_fit_now");
