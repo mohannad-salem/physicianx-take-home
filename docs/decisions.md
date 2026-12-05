@@ -10,23 +10,31 @@ When a milestone is finished, the design partner's "milestone close" session mov
 
 ## Rules in force
 
+- D-040: The default model in .env.example is the fastest reliable free-tier Flash model, gemini-3.6-flash for now; the name still lives in GEMINI_MODEL. (Amends D-016.) (first milestone)
+- D-039: Code marks a board exam result or a licence application as Please check when it is still pending more than 12 months after its date (a date given only as a year counts from the end of that year), with a reason that says when it was pending and asks if it still is. (first milestone)
+- D-038: "Gemini is busy" is a ninth error kind (adds to D-030 and D-026's reading problems), shown as "Gemini is busy right now. Wait a minute, then try again."; both Gemini calls are retried up to twice before giving up (for experience fit, giving up means "Experience fit unavailable"). (first milestone)
+- D-037: The experience-fit call reads each role's title and organisation as well as its bullets, and a quote may come from any of them; the word-for-word quote check still applies. (Widens D-006 and D-018.) (first milestone)
+- D-036: A blocked job lists every blocker, dead ends first (visa, specialty, subspecialty board or fellowship, required years, board), then fixable ones (licence, employment type); jobs tied at the 40% cap are sorted by their score before the cap, then by job id. (Refines D-005.) (first milestone)
+- D-035: ECFMG certification does not affect the visa gate. (first milestone)
+- D-034: A subspecialty, subspecialty board or fellowship name matches the job's when the physician's name contains the job's name as whole words, one way only ("Critical Care Medicine" meets "Critical Care"; "Cardiology" does not meet "Interventional Cardiology"); the same match decides the gate (D-012) and the specialty points (D-021). (first milestone)
+- D-033: Only a board in the job's own specialty counts for the board gate, with board pairs in data/term-synonyms.json linking names ("Cardiovascular Disease" counts for Cardiology); a board in another specialty counts as none for that job; residents follow D-012. (first milestone)
 - D-032: Hand-written expected results live as one JSON file per sample CV in tests/fixtures/expected/, each holding its inputs (today's date, answers to fields that start Missing, assumed AI levels), the expected profile, the top 3 matches and one blocked job with points per category; tests read them directly. (first milestone)
 - D-031: On a phone, while matches are locked, the bottom bar says "N missing details" with a "Show me" main button that jumps to the first missing field (instead of "View matches"). (first milestone)
-- D-030: cv_extracted on failure carries the error kind (wrong type, too big, unreadable, not a physician's CV, no key, free limit, can't reach Gemini, incomplete answer). (Adds to D-014.) (first milestone)
+- D-030: cv_extracted on failure carries the error kind (wrong type, too big, unreadable, not a physician's CV, no key, free limit, can't reach Gemini, incomplete answer, and Gemini is busy from D-038). (Adds to D-014.) (first milestone)
 - D-029: When no job is in the main list, the matches panel says "No jobs you can take yet. The closest are below, each with what would change that." above "Not a fit right now". (first milestone)
 - D-028 (provisional; Mohannad revisits once the review screen is built): suspected instructions found in the CV show in a box above the summary, in the Missing colour: "Your CV contains text that looks like instructions to an AI. It was not followed.", the quoted text, a link to delete it when it sits in an experience bullet, and a "Got it" button that closes the box for good (saved with the profile, so it stays closed after a refresh). (first milestone)
 - D-027: Extraction says whether the file looks like a physician's CV; if not (e.g. a nurse's CV or an unrelated PDF), the upload screen shows "This doesn't look like a physician's CV" with "Choose another file", and no profile or matches are made. (first milestone)
-- D-026: The upload screen follows docs/mockups/upload-states.html: a drop box that stays on screen through every error; file problems offer "Choose a file", reading problems (no key, free limit, no network, incomplete answer) offer "Try again" with the same file kept in page memory only until reading succeeds or the physician picks another; no Cancel while reading; no "fill in by hand" (on the "with more time" list). (first milestone)
+- D-026: The upload screen follows docs/mockups/upload-states.html: a drop box that stays on screen through every error; file problems offer "Choose a file", reading problems (no key, free limit, no network, incomplete answer, Gemini is busy from D-038) offer "Try again" with the same file kept in page memory only until reading succeeds or the physician picks another; no Cancel while reading; no "fill in by hand" (on the "with more time" list). (first milestone)
 - D-025: Reformatting is not a rewrite: dates and US state codes ("7/2020", "NJ") are put in standard form and stay quiet with no source; a date that can be read two ways (e.g. "03/04/2021": 3 April or 4 March) is "Please check"; a date with only one possible reading ("13/03/2021", no month 13) stays quiet. (first milestone)
-- D-024: data/term-synonyms.json holds every trusted rewrite, each pair tagged with a kind (skill, procedure, language, fluency, visa, board); matching only uses pairs of the right kind; subspecialty guesses (e.g. Hospitalist → Hospital Medicine) are never in it and stay "Please check". (first milestone)
+- D-024: data/term-synonyms.json holds every trusted rewrite, each pair tagged with a kind (skill, procedure, language, fluency, visa, board); matching only uses pairs of the right kind (skill and procedure pairs for fit points, board pairs for the board gate, D-033); subspecialty guesses (e.g. Hospitalist → Hospital Medicine) are never in it and stay "Please check". (first milestone)
 - D-023: A rewritten value shows as "From your CV" (quiet, with its source) only when the CV's wording and the standard term are a pair in data/term-synonyms.json, checked by code; every other rewrite or inference is "Please check", so the AI never decides a guess is simple. (Changes D-010.) (first milestone)
 - D-022: A hospitalist role on a CV is read by extraction as the skill "inpatient medicine", always shown as "Please check" with the role line as its source; "hospitalist" is not added to data/term-synonyms.json. (first milestone)
-- D-021: Fit points are exact: specialty 30 (job has no subspecialty or it matches the physician's subspecialty or fellowship) or 15; skills and procedures 25 × share of the job's deduplicated items held (limited = half; none asked = 25), matched on standard terms plus the skill and procedure pairs in data/term-synonyms.json (file widened by D-024); years beyond the minimum 10 / 8 / 6 / 4 for 3+ / 2+ / 1+ / 0+ extra years, 0 below a preferred minimum; location 10 preferred state, 6 open to relocation, 0 otherwise; languages 5 if none preferred or one spoken fluently, 2 if only basic, 0 if none (English never counts); each category rounded, final % rounded once. (first milestone)
+- D-021: Fit points are exact: specialty 30 (job has no subspecialty or it matches the physician's subspecialty or fellowship, matched as in D-034) or 15; skills and procedures 25 × share of the job's deduplicated items held (limited = half; none asked = 25), matched on standard terms plus the skill and procedure pairs in data/term-synonyms.json (file widened by D-024); years beyond the minimum 10 / 8 / 6 / 4 for 3+ / 2+ / 1+ / 0+ extra years, 0 below a preferred minimum; location 10 preferred state, 6 open to relocation, 0 otherwise; languages 5 if none preferred or one spoken fluently, 2 if only basic, 0 if none (English never counts); each category rounded, final % rounded once. (first milestone)
 - D-020: Employment type is a gate: a job type the physician said they don't want is blocked, with a reason that says so (e.g. "You said full-time only; this is a locum role"); "open to any" passes; the 80 fit points are unchanged. (first milestone)
 - D-019: The app's look echoes PhysicianX (dark navy, blue glow, pill buttons, thin headings, monospace label pills), with no PhysicianX logo or wordmark, and "Please check" fields use calm flags (thin amber left line, fading amber tint); docs/design.md and docs/mockups/main-screen.html are the reference. (first milestone)
 - D-018: In the browser, lib/profile/ holds only what the physician says, and a separate useExperienceFit(profile) hook in lib/experience-fit/ holds what the AI thinks (fingerprint, debounce, route call, "Updating…", localStorage by fingerprint, dismissed adjustments); the page passes both to lib/matching/, the one place they meet; dismissals are remembered by the profile change they carry (field + action + value), so a re-run doesn't suggest them again. (first milestone)
 - D-017: Code lives by kind (app/, components/, lib/profile, lib/matching, lib/ai, lib/analytics, data/, tests/fixtures; table in CLAUDE.md); lib/matching/ adds up the final % from rule points plus the AI level and adjustments it receives as data, skips the AI part for blocked jobs, applies the 40% cap and the scale-to-100 fallback, and never calls the AI itself. (first milestone)
-- D-016: Stack: npm, Next.js (current stable, App Router), strict TypeScript, Tailwind CSS with design tokens as CSS variables, no UI component kit, @google/genai, Zod to check every AI answer, Vitest with AI calls always faked, ESLint and tsc; no browser tests this milestone. The Gemini model name lives in the GEMINI_MODEL environment variable, defaulting in .env.example to the current free-tier Flash model as checked on Google AI Studio when the build starts. (first milestone)
+- D-016: Stack: npm, Next.js (current stable, App Router), strict TypeScript, Tailwind CSS with design tokens as CSS variables, no UI component kit, @google/genai, Zod to check every AI answer, Vitest with AI calls always faked, ESLint and tsc; no browser tests this milestone. The Gemini model name lives in the GEMINI_MODEL environment variable; its default in .env.example is set by D-040. (first milestone)
 - D-015: The profile is saved only in the browser's localStorage (a "Start over" button wipes it); the CV file itself is never saved anywhere: it goes to Gemini once and is dropped. Both Gemini calls run in Next.js server API routes with the key in a git-ignored .env.local; all matching rules run in the browser. (first milestone)
 - D-014: The three analytics events are cv_extracted (on failure with its error kind, D-030), field_corrected and match_opened, all logged through one track() function that prints to the console (swapping in PostHog later means changing one file). (first milestone)
 - D-013: No match % is ever worked out from missing information: matches stay locked until every field a match rule reads is filled in, then update live; fields no rule reads (email, phone) can stay missing; fields that can truly be empty offer an explicit answer ("None", "Not needed") that counts as filled in. (Changes D-010 and D-011.) (first milestone)
@@ -36,8 +44,8 @@ When a milestone is finished, the design partner's "milestone close" session mov
 - D-009: The profile has seven groups (who, clinical, training, experience, eligibility, skills, preferences) including ECFMG yes/no and citizenship; fields not on a CV start empty and show as "missing, please add", never guessed; date of birth, street address, licence numbers, USMLE scores, publications, memberships and references are left out. (first milestone)
 - D-008: The app accepts CVs as PDF or plain text (.txt); PDFs go to Gemini as the file itself, plain text is sent as text, and both get the same extraction and the same protections. (Replaces the PDF-only part of D-002.) Confirmed by the company on 4 December. (first milestone)
 - D-007: jobs.json stays exactly as provided; hand-checked corrections live in a separate small file, each quoting the description sentence that justifies it, and the job model supports licence "eligible to obtain", required-or-preferred board and years, and a required subspecialty board or fellowship. Confirmed by the company on 4 December. (first milestone)
-- D-006: CV text can't raise the AI's score: the AI scores only the reviewed experience bullets, every AI rating or adjustment must quote a bullet that code finds word for word, the CV is wrapped as data with instructions to ignore commands inside it, and extraction flags instruction-like text for the review screen. (first milestone)
-- D-005: A job with a hard blocker (visa, licence, wrong specialty) gets a match % capped at 40% (D-012), sits in a "Not a fit right now" group, leads with what would unblock it, and gets no AI points or adjustments. (first milestone)
+- D-006: CV text can't raise the AI's score: the AI scores only the reviewed experience (bullets, plus role titles and organisations since D-037), every AI rating or adjustment must quote that experience in a way code finds word for word, the CV is wrapped as data with instructions to ignore commands inside it, and extraction flags instruction-like text for the review screen. (first milestone)
+- D-005: A job with a hard blocker (visa, licence, wrong specialty) gets a match % capped at 40% (D-012), sits in a "Not a fit right now" group, lists what would unblock it (every blocker, in the order set by D-036), and gets no AI points or adjustments. (first milestone)
 - D-004: The AI part comes from one call for all 12 jobs right after extraction, at temperature 0, as 4 levels (none/some/good/strong = 0/7/14/20); it re-runs only when the experience text changes (debounced, saved by a fingerprint of that text); if it fails, the rules part is scaled to 100 and the reason says "Experience fit unavailable". (first milestone)
 - D-003: Match % = up to 80 points from rules in code + up to 20 from an AI experience-fit rating + at most ±5 from AI adjustments; extraction normalises wording; each adjustment carries one profile change (add a fact, or mark one "limited") that Accept applies and Dismiss drops. (first milestone)
 - D-002: The CV is read by Gemini through a free Google AI Studio key (file formats: see D-008); NOTES.md's privacy section says the free tier may train on inputs and must change before real physicians use it. (first milestone)
@@ -56,6 +64,62 @@ Decision: what Mohannad chose
 Why: his reason, in a sentence or two
 Applies to: which parts of the app this rule covers
 ```
+
+## D-040: Default Gemini model (2026-12-05)
+Question: which model .env.example should default to, after the first live run with a real key (PR #10, question 4)
+Options considered: A (chosen) and the others laid out in PR #10
+Decision: A. D-016 is amended: the default is the fastest reliable free-tier Flash model, gemini-3.6-flash for now, instead of simply the newest one. The name still lives in GEMINI_MODEL, so changing it stays a one-line edit.
+Why: on the live run, 3.8 Flash took 84 to 113 seconds per CV against a 90-second timeout and was often busy; 3.6 Flash took 19 seconds.
+Applies to: .env.example, README, CLAUDE.md Stack. Amends D-016.
+
+## D-039: Pending results that are probably out of date (2026-12-05)
+Question: Rafael's CV says "ABIM exam 08/2023 - awaiting" and "applied PA 2024"; the real AI didn't flag either, so the profile said "pending" with no question (PR #10, question 3)
+Options considered: A (chosen) and the others laid out in PR #10
+Decision: A. Code, not the AI, marks a board exam result or a licence application as Please check when it is still pending more than 12 months after its date. A date given only as a year counts from the end of that year ("2024" counts from 31 December 2024). The reason says when it was pending and asks if it still is (for example, "Your CV says the ABIM result was awaited in August 2023. Is it still pending?"). The answer buttons stay "Still pending" / "It's active now" (docs/design.md).
+Why: a result that has been pending for over a year has probably come out; the physician should be asked rather than scored on old news. Code does it so it doesn't depend on the AI noticing.
+Applies to: the code that sets field states in lib/ai, review screen, Rafael's fixtures and expected results
+
+## D-038: "Gemini is busy" is its own error (2026-12-05)
+Question: when Gemini answered that it was busy, the upload screen said "check your internet connection", which was wrong (PR #10, question 2)
+Options considered: A (chosen) and the others laid out in PR #10
+Decision: A. "Gemini is busy" is a ninth error kind, added to D-030's list and to D-026's reading problems, so it offers "Try again" and "Choose another file". The error box has the tag "Gemini is busy" and says "Gemini is busy right now. Wait a minute, then try again." Both Gemini calls (extraction and experience fit) are retried up to twice when Gemini says it is busy. If the experience-fit call is still busy after that, it counts as failed: "Experience fit unavailable" (D-004). (Retry scope and wording settled later the same day.)
+Why: the physician should be told the real reason; a busy answer often clears on its own, so retrying first saves them a click. Both calls hit the same busy model, so both get the same retries.
+Applies to: lib/ai (both calls), /api/extract error kinds, upload screen, cv_extracted. Widens D-030.
+
+## D-037: Experience fit also reads role titles and organisations (2026-12-05)
+Question: on the live run Rafael got "none" on all 12 jobs, because "Hospitalist (locums)" is only in his role title and the AI saw only bullets (PR #10, question 1)
+Options considered: A (chosen) and the others laid out in PR #10
+Decision: A. The experience-fit call reads each role's title and organisation as well as its bullets. A quote may come from any of them, and the word-for-word quote check still applies to every quote.
+Why: a role title is often the clearest statement of what someone did; the title and organisation are on the review screen like the bullets, so the physician still sees and can edit everything the AI reads.
+Applies to: lib/ai experience-fit prompt and quote check, useExperienceFit (what it sends and fingerprints). Widens D-006 and D-018.
+
+## D-036: Blocked jobs list every blocker; ties at the cap (2026-12-05)
+Question: D-005 led a blocked job with one unblocking step; on the live run, Rafael was told to add a Vermont licence for a cardiology job that also has no J-1 waiver (PR #9)
+Options considered: A (chosen) and the others laid out in PR #9
+Decision: A. A blocked job lists every blocker. Dead ends come first, in this order: visa, specialty, subspecialty board or fellowship, required years, board. Fixable ones follow: licence, then employment type. Jobs tied at the 40% cap are sorted by their score before the cap, then by job id.
+Why: one fixable step shown alone suggests the job is within reach when it isn't; listing dead ends first is honest. The tie order keeps the list stable and puts the closer misses first.
+Applies to: lib/matching reason lines and sort, "Not a fit right now" rows in docs/design.md. Refines D-005.
+
+## D-035: ECFMG and the visa gate (2026-12-05)
+Question: should ECFMG certification change the visa gate's result? (PR #3)
+Options considered: A (chosen) and the others laid out in PR #3
+Decision: A. ECFMG certification does not affect the visa gate.
+Why: visa depends on the job's sponsorship and the physician's work authorisation; ECFMG is about licensing (D-009), not visas.
+Applies to: lib/matching visa gate
+
+## D-034: Matching subspecialty board and fellowship names (2026-12-05)
+Question: how code decides that a physician's subspecialty board or fellowship meets a job's required one (PR #3)
+Options considered: A (chosen) and the others laid out in PR #3
+Decision: A. It is met when the physician's name contains the job's name as whole words, one way only. "Critical Care Medicine" meets "Critical Care"; "Cardiology" does not meet "Interventional Cardiology". Settled later the same day: the same match decides D-021's specialty points (30 when the job's subspecialty matches the physician's subspecialty or a fellowship, otherwise 15).
+Why: a fuller name for the same thing should count, but a broader one must not count for a narrower requirement. Using one match for both means the gate and the points can never disagree about the same names.
+Applies to: lib/matching subspecialty board or fellowship gate, specialty fit points (D-021)
+
+## D-033: Which board counts for the board gate (2026-12-05)
+Question: does any board certification satisfy a job's board requirement, or only one in the job's specialty? (PR #3)
+Options considered: A (chosen) and the others laid out in PR #3
+Decision: A. Only a board in the job's own specialty counts. Board pairs in data/term-synonyms.json (kind "board") link different names for the same specialty, so "Cardiovascular Disease" counts for Cardiology. A board in another specialty counts as no board for that job. Residents follow D-012's lines.
+Why: a job asking for board certification means certification in its specialty.
+Applies to: lib/matching board gate, data/term-synonyms.json (board pairs now also read by matching)
 
 ## D-032: Where the hand-written expected results live (2026-12-04)
 Question: Mohannad will hand-write the expected profile, top 3 matches and one blocked job for each sample CV, worked out from D-021, before the build starts; where should they live so tests can use them? (feature goal session)
