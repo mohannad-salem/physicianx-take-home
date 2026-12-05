@@ -1,0 +1,219 @@
+{
+  "_notes": [
+    "Hand-checked synonyms (D-021, D-023, D-024). This is the only list of rewrites that stay quiet. Mohannad checks every entry before this file is trusted.",
+    "kind is one of: skill, procedure, language, fluency, visa, board. Matching reads only skill and procedure pairs, together as one pool; the quiet-rewrite check reads the pair of the field's own kind.",
+    "term is the standard term; sameAs lists the other wordings that mean exactly the same. Each entry quotes the sentence it comes from.",
+    "Never add subspecialty guesses (Hospitalist -> Hospital Medicine) or 'hospitalist' (D-022, D-024)."
+  ],
+  "synonyms": [
+    {
+      "kind": "skill",
+      "term": "stress testing",
+      "sameAs": [
+        "exercise stress testing"
+      ],
+      "source": "tests/fixtures/expected/cv-01-camille-fortier.json (_notes)",
+      "quote": "skill 'exercise stress testing' = stress testing"
+    },
+    {
+      "kind": "skill",
+      "term": "transthoracic echocardiography",
+      "sameAs": [
+        "transthoracic echo"
+      ],
+      "source": "tests/fixtures/expected/cv-01-camille-fortier.json (_notes)",
+      "quote": "skill 'transthoracic echo' = transthoracic echocardiography"
+    },
+    {
+      "kind": "skill",
+      "term": "stress echocardiography",
+      "sameAs": [
+        "stress echo"
+      ],
+      "source": "tests/fixtures/expected/cv-01-camille-fortier.json (_notes)",
+      "quote": "skill 'stress echo' = stress echocardiography"
+    },
+    {
+      "kind": "procedure",
+      "term": "cardioversion",
+      "sameAs": [
+        "direct-current cardioversion"
+      ],
+      "source": "tests/fixtures/expected/cv-01-camille-fortier.json (_notes)",
+      "quote": "procedure 'direct-current cardioversion' = cardioversion"
+    },
+    {
+      "kind": "procedure",
+      "term": "diagnostic cardiac catheterization",
+      "sameAs": [
+        "diagnostic catheterization"
+      ],
+      "source": "tests/fixtures/expected/cv-01-camille-fortier.json (_notes)",
+      "quote": "procedure 'diagnostic catheterization' = diagnostic cardiac catheterization (so job-002 lists 4 unique items, not 5)"
+    },
+    {
+      "kind": "visa",
+      "term": "tn",
+      "sameAs": [
+        "TN status"
+      ],
+      "source": "tests/fixtures/expected/cv-01-camille-fortier.json (_notes)",
+      "quote": "visa 'TN status' = tn"
+    },
+    {
+      "kind": "skill",
+      "term": "vent management",
+      "sameAs": [
+        "vent mgmt"
+      ],
+      "source": "tests/fixtures/expected/cv-02-rafael-montes-vega.json (_notes)",
+      "quote": "skill 'vent mgmt' = vent management"
+    },
+    {
+      "kind": "skill",
+      "term": "history and physical",
+      "sameAs": [
+        "H&P"
+      ],
+      "source": "tests/fixtures/expected/cv-02-rafael-montes-vega.json (_notes)",
+      "quote": "skill 'H&P' = history and physical"
+    },
+    {
+      "kind": "skill",
+      "term": "EKG interpretation",
+      "sameAs": [
+        "EKG interp."
+      ],
+      "source": "tests/fixtures/expected/cv-02-rafael-montes-vega.json (_notes)",
+      "quote": "skill 'EKG interp.' = EKG interpretation"
+    },
+    {
+      "kind": "procedure",
+      "term": "central venous catheter",
+      "sameAs": [
+        "CVC",
+        "central lines"
+      ],
+      "source": "tests/fixtures/expected/cv-02-rafael-montes-vega.json (_notes)",
+      "quote": "procedure 'CVC' = central venous catheter (and job wording 'central lines' = central venous catheter)"
+    },
+    {
+      "kind": "procedure",
+      "term": "thoracentesis",
+      "sameAs": [
+        "thora"
+      ],
+      "source": "tests/fixtures/expected/cv-02-rafael-montes-vega.json (_notes)",
+      "quote": "procedure 'thora' = thoracentesis"
+    },
+    {
+      "kind": "procedure",
+      "term": "lumbar puncture",
+      "sameAs": [
+        "LP"
+      ],
+      "source": "tests/fixtures/expected/cv-02-rafael-montes-vega.json (_notes)",
+      "quote": "procedure 'LP' = lumbar puncture"
+    },
+    {
+      "kind": "procedure",
+      "term": "arterial line",
+      "sameAs": [
+        "art. lines"
+      ],
+      "source": "tests/fixtures/expected/cv-02-rafael-montes-vega.json (_notes)",
+      "quote": "procedure 'art. lines' = arterial line"
+    },
+    {
+      "kind": "procedure",
+      "term": "arterial blood gas",
+      "sameAs": [
+        "ABG"
+      ],
+      "source": "tests/fixtures/expected/cv-02-rafael-montes-vega.json (_notes)",
+      "quote": "procedure 'ABG' = arterial blood gas"
+    },
+    {
+      "kind": "language",
+      "term": "Portuguese",
+      "sameAs": [
+        "Port."
+      ],
+      "source": "tests/fixtures/expected/cv-02-rafael-montes-vega.json (_notes)",
+      "quote": "language 'Port.' = Portuguese"
+    },
+    {
+      "kind": "fluency",
+      "term": "basic",
+      "sameAs": [
+        "some"
+      ],
+      "source": "tests/fixtures/expected/cv-02-rafael-montes-vega.json (_notes)",
+      "quote": "fluency 'some' = basic"
+    },
+    {
+      "kind": "visa",
+      "term": "needs_j1_waiver",
+      "sameAs": [
+        "J-1 (waiver needed)"
+      ],
+      "source": "tests/fixtures/expected/cv-02-rafael-montes-vega.json (_notes)",
+      "quote": "visa 'J-1 (waiver needed)' = needs_j1_waiver"
+    },
+    {
+      "kind": "skill",
+      "term": "ultrasound",
+      "sameAs": [
+        "US",
+        "bedside ultrasound"
+      ],
+      "source": "tests/fixtures/expected/cv-03-jordan-brooks.json (_notes)",
+      "quote": "skill 'US' = ultrasound; skill 'bedside ultrasound' = ultrasound"
+    },
+    {
+      "kind": "skill",
+      "term": "airway management",
+      "sameAs": [
+        "airway"
+      ],
+      "source": "tests/fixtures/expected/cv-03-jordan-brooks.json (_notes)",
+      "quote": "skill 'airway' = airway management"
+    },
+    {
+      "kind": "procedure",
+      "term": "FAST exam",
+      "sameAs": [
+        "FAST"
+      ],
+      "source": "tests/fixtures/expected/cv-03-jordan-brooks.json (_notes)",
+      "quote": "procedure 'FAST' = FAST exam"
+    },
+    {
+      "kind": "procedure",
+      "term": "endotracheal intubation",
+      "sameAs": [
+        "intubation"
+      ],
+      "source": "docs/decisions.md D-021",
+      "quote": "\"intubation\" = endotracheal intubation"
+    },
+    {
+      "kind": "procedure",
+      "term": "transesophageal echocardiography",
+      "sameAs": [
+        "transesophageal echo"
+      ],
+      "source": "Mohannad's review of PR 2",
+      "quote": "procedure 'transesophageal echo' = transesophageal echocardiography (job-001's wording)"
+    },
+    {
+      "kind": "skill",
+      "term": "vent management",
+      "sameAs": [
+        "ventilator management"
+      ],
+      "source": "Mohannad's review of PR 2",
+      "quote": "skill 'ventilator management' = vent management (job-011's wording)"
+    }
+  ]
+}
