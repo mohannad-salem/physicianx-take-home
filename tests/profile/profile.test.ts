@@ -187,4 +187,20 @@ describe("edits (criteria 17, 20, 35)", () => {
     expect(q.experience.yearsInPractice).toEqual({ years: 3, months: 4 });
     expect(fieldState(q, ref("experience", "yearsInPractice"))).toBe("from_cv");
   });
+
+  it("saving a list keeps unchanged items exactly as they were and marks only new or changed ones", () => {
+    const p = toProfile(readExpected("cv-02-rafael-montes-vega.json"));
+    const r0 = ref("skills", "skills");
+    const flagged = structuredClone(p);
+    const items = flagged.skills.skills.items;
+    items[0].state = "check";
+    items[0].origin = "cv";
+    const values = items.map((i) => i.value!);
+    const r = setListItems(flagged, r0, [...values.slice(0, -1), { name: "sepsis care", level: "normal" }, ]);
+    const out = r.profile.skills.skills.items;
+    expect(out[0]).toEqual(items[0]);
+    expect(out[0].state).toBe("check");
+    expect(out.at(-1)?.origin).toBe("added_by_you");
+    expect(out.at(-1)?.value).toEqual({ name: "sepsis care", level: "normal" });
+  });
 });

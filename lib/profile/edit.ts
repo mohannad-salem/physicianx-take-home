@@ -25,6 +25,15 @@ function sameValue(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
+/** Same value regardless of key order. */
+function canonical(v: unknown): string {
+  return JSON.stringify(v, (_k, x) =>
+    x && typeof x === "object" && !Array.isArray(x)
+      ? Object.fromEntries(Object.entries(x as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : x,
+  );
+}
+
 function filledField<T>(value: T, origin: Origin): Field<T> {
   return { value, state: "from_cv", origin };
 }
@@ -58,10 +67,18 @@ export function setListItems<T>(
   const next = clone(profile);
   const current = slot(next, ref)[ref.key] as ListField<T>;
   const changed =
-    current.state === "missing" || !sameValue(current.items.map((i) => i.value), items);
+    current.state === "missing" || !sameValue(current.items.map((i) => canonical(i.value)), items.map(canonical));
+  const unused = [...(current.items ?? [])];
   slot(next, ref)[ref.key] = {
     state: "answered",
-    items: items.map((value) => filledField(value, origin)),
+    // An item that didn't change keeps its state, origin and source (criterion 17); only new or
+    // changed items take the new origin.
+    items: items.map((value) => {
+      const key = canonical(value);
+      const at = unused.findIndex((i) => canonical(i.value) === key);
+      if (at >= 0) return unused.splice(at, 1)[0];
+      return filledField(value, origin);
+    }),
   } satisfies ListField<T>;
   return { profile: next, changed, stateBefore };
 }
