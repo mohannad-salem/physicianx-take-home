@@ -1,4 +1,4 @@
-import { periodEnd, periodStart, wholeMonthsBetween } from "./dates";
+import { parseDate, periodEnd, periodStart, wholeMonthsBetween } from "./dates";
 import type { Profile, YearsInPractice } from "./types";
 
 function asDate(today: Date | string): Date {
@@ -14,6 +14,16 @@ export function monthsToYears(totalMonths: number): YearsInPractice {
 
 export function totalMonths(y: YearsInPractice): number {
   return y.years * 12 + y.months;
+}
+
+/** A stored date we can do arithmetic on. Anything else (free text, a half-typed date) is unreadable. */
+function readable(iso: string): boolean {
+  return parseDate(iso)?.iso === iso;
+}
+
+/** An end date that means "still going" rather than a date. */
+function isOngoing(raw: string | null | undefined): boolean {
+  return !raw || /^\s*(present|current|now|ongoing|today)\s*$/i.test(raw);
 }
 
 /**
@@ -34,9 +44,14 @@ export function computeYearsInPractice(profile: Profile, today: Date | string = 
 
   const ends: Date[] = [];
   const residencyEnd = profile.training.residency.value?.end;
-  if (residencyEnd) ends.push(periodEnd(residencyEnd));
+  if (residencyEnd) {
+    if (!readable(residencyEnd)) return null;
+    ends.push(periodEnd(residencyEnd));
+  }
   for (const f of profile.training.fellowships.value ?? []) {
-    if (f.end) ends.push(periodEnd(f.end));
+    if (!f.end) continue;
+    if (!readable(f.end)) return null;
+    ends.push(periodEnd(f.end));
   }
   if (ends.length === 0) return null;
   const trainingEnd = new Date(Math.max(...ends.map((d) => d.getTime())));
@@ -45,8 +60,10 @@ export function computeYearsInPractice(profile: Profile, today: Date | string = 
   for (const item of profile.experience.jobs.items) {
     const job = item.value;
     if (!job?.start) continue;
+    // A date we can't read means the years are unknown, not zero (D-013).
+    if (!readable(job.start) || (!isOngoing(job.end) && !readable(job.end!))) return null;
     const from = new Date(Math.max(periodStart(job.start).getTime(), trainingEnd.getTime()));
-    const rawTo = job.end ? periodEnd(job.end) : now;
+    const rawTo = !isOngoing(job.end) ? periodEnd(job.end!) : now;
     const to = rawTo > now ? now : rawTo;
     if (to > from) spans.push({ from, to });
   }

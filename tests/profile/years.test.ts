@@ -48,4 +48,23 @@ describe("years in practice", () => {
     }).profile;
     expect(computeYearsInPractice(p, "2026-12-04")).toBeNull();
   });
+
+  // D-013: a date that can't be read leaves years unknown, never 0.
+  it("is unknown (null) when a job's start or end can't be read", () => {
+    const base = toProfile(readExpected("cv-02-rafael-montes-vega.json"));
+    const jobs = (start: string, end: string | null) =>
+      setListItems(base, { group: "experience", key: "jobs" }, [
+        { role: "A", organisation: "X", start, end, bullets: [] },
+      ]).profile;
+    expect(computeYearsInPractice(jobs("sometime in 2023", null), "2026-12-04")).toBeNull();
+    expect(computeYearsInPractice(jobs("2023-07", "last spring"), "2026-12-04")).toBeNull();
+    expect(computeYearsInPractice(jobs("2023-07", null), "2026-12-04")).not.toBeNull();
+  });
+
+  it("is unknown (null) when a residency or fellowship end can't be read", () => {
+    const base = toProfile(readExpected("cv-02-rafael-montes-vega.json"));
+    const residency = base.training.residency.value!;
+    const p = setFieldValue(base, { group: "training", key: "residency" }, { ...residency, end: "June-ish" }).profile;
+    expect(computeYearsInPractice(p, "2026-12-04")).toBeNull();
+  });
 });
