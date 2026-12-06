@@ -13,6 +13,7 @@ import {
   answerItem,
   answerNone,
   clearAll,
+  fieldState,
   fieldReach,
   instructionWarnings,
   nextToCheckOrder,
@@ -86,6 +87,14 @@ export function ReviewScreen({
 
   /** An accepted AI change from the matches panel: saved and shown like any other edit. */
   function onAiChange(next: Profile) {
+    // Counts as an edit and sends field_corrected like a manual one (criterion 38).
+    const before = latest.current;
+    for (const id of ["skills", "procedures"] as const) {
+      const ref = rowSpec(id)!.ref;
+      if (JSON.stringify(before.skills[id]) !== JSON.stringify(next.skills[id])) {
+        track("field_corrected", { field: id, stateBefore: fieldState(before, ref) });
+      }
+    }
     edits.current += 1;
     commit(next);
   }

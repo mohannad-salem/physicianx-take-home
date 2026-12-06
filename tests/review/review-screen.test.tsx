@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
 import { setSink } from "@/lib/analytics";
@@ -8,6 +8,7 @@ import {
   answerNone,
   confirmField,
   fieldReach,
+  fieldState,
   loadProfile,
   nextToCheckOrder,
   rowSpec,
@@ -16,6 +17,7 @@ import {
   type Profile,
 } from "@/lib/profile";
 import jobsFile from "@/starter-pack/jobs.json";
+import { fitBody, rafaelUnlocked, save, stubFit, teaching } from "../matches/helpers";
 import { readExpected, toProfile } from "../profile/fixture-profile";
 
 const REACH = fieldReach(jobsFile.jobs);
@@ -205,6 +207,27 @@ describe("edits are saved at once (criterion 18)", () => {
     unmount();
     render(<Home />);
     expect(screen.getByText("555-0100")).toBeInTheDocument();
+  });
+
+  it("accepting an AI change sends field_corrected with the field and its state before (criterion 38)", async () => {
+    const p = rafaelUnlocked();
+    save(p);
+    const events: { name: string; props?: Record<string, unknown> }[] = [];
+    setSink((e) => events.push(e as never));
+    stubFit(fitBody([teaching]));
+    render(<Home />);
+    const before = fieldState(p, rowSpec("skills")!.ref);
+    const card = await waitFor(() => {
+      const c = document.querySelector('[data-job="job-004"]') as HTMLElement | null;
+      if (!c) throw new Error("no card");
+      return c;
+    });
+    fireEvent.click(within(card).getByRole("button", { expanded: false }));
+    fireEvent.click(await within(card).findByRole("button", { name: /^Accept/ }));
+    const sent = events.filter((e) => e.name === "field_corrected");
+    expect(sent).toHaveLength(1);
+    expect(JSON.stringify(sent[0])).toContain('"skills"');
+    expect(JSON.stringify(sent[0])).toContain(before);
   });
 
   it("the explicit answer None counts as filled in (criterion 22)", () => {

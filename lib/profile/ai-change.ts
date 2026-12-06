@@ -21,9 +21,15 @@ export function changeIsApplied(profile: Profile, change: AiChange): boolean {
   return change.action === "add" ? true : found.value.level === "limited";
 }
 
+/** "Mark limited" needs the skill or procedure to be on the profile already (D-003); "add" always has a target. */
+export function changeTargetExists(profile: Profile, change: AiChange): boolean {
+  if (change.action === "add") return true;
+  return profile.skills[change.field].items.some((i) => i.value && same(i.value.name, change.value));
+}
+
 /** Returns the edited profile, or the same profile when there is nothing to change. */
 export function applyAiChange(profile: Profile, change: AiChange): Profile {
-  if (changeIsApplied(profile, change)) return profile;
+  if (changeIsApplied(profile, change) || !changeTargetExists(profile, change)) return profile;
   const next = structuredClone(profile);
   const list = next.skills[change.field];
   const level: Skill["level"] = change.action === "mark_limited" ? "limited" : "normal";

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ExperienceFitResponse, ExperienceFitSuccess, FitAdjustment, FitRole } from "../ai/contract";
-import { applyAiChange, changeIsApplied, type Profile } from "../profile";
+import { applyAiChange, changeIsApplied, changeTargetExists, type Profile } from "../profile";
 import { experienceRoles, fingerprint } from "./fingerprint";
 import { changeKey, loadDismissed, loadFit, saveDismissed, saveFit } from "./storage";
 
@@ -62,6 +62,7 @@ export function useExperienceFit(
   const roles = useMemo(() => (profile ? experienceRoles(profile) : []), [profile]);
   const fp = useMemo(() => fingerprint(roles), [roles]);
   const hasProfile = profile !== null;
+  const hasRoles = roles.length > 0;
 
   const [result, setResult] = useState<ExperienceFitSuccess | null>(null);
   // The outcome of the last call or cache hit, and the fingerprint it was for.
@@ -73,13 +74,15 @@ export function useExperienceFit(
 
   const profileRef = useRef(profile);
   const dismissedRef = useRef(dismissed);
+  const rolesRef = useRef(roles);
   useEffect(() => {
     profileRef.current = profile;
     dismissedRef.current = dismissed;
+    rolesRef.current = roles;
   });
 
   useEffect(() => {
-    if (!hasProfile || roles.length === 0) return;
+    if (!hasProfile || !hasRoles) return;
     const controller = new AbortController();
     // The saved result is looked at inside the timer too, so identical text never calls the route.
     const wait = hasRun.current ? debounceMs : 0;
@@ -92,7 +95,7 @@ export function useExperienceFit(
         return;
       }
       const f = fetchImpl ?? globalThis.fetch.bind(globalThis);
-      const got = await callRoute(roles, f, controller.signal);
+      const got = await callRoute(rolesRef.current, f, controller.signal);
       if (controller.signal.aborted) return;
       hasRun.current = true;
       if (got) {
@@ -107,7 +110,9 @@ export function useExperienceFit(
       clearTimeout(timer);
       controller.abort();
     };
-  }, [hasProfile, roles, fp, debounceMs, fetchImpl]);
+    // Keyed by the experience fingerprint only (D-004, criterion 33): editing any other field
+    // neither aborts a running call nor retries a failed one.
+  }, [hasProfile, hasRoles, fp, debounceMs, fetchImpl]);
 
   const status: FitStatus =
     roles.length === 0 ? "idle" : settled?.fp !== fp ? "updating" : settled.ok ? "ready" : "unavailable";
@@ -136,7 +141,10 @@ export function useExperienceFit(
   const adjustments = useMemo(() => {
     if (!shown) return [];
     return shown.adjustments.filter(
-      (a) => !dismissed.includes(changeKey(a.change)) && !(profile && changeIsApplied(profile, a.change)),
+      (a) =>
+        !dismissed.includes(changeKey(a.change)) &&
+        !(profile && changeIsApplied(profile, a.change)) &&
+        !(profile && !changeTargetExists(profile, a.change)),
     );
   }, [shown, dismissed, profile]);
 

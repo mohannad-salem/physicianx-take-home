@@ -146,8 +146,10 @@ describe("a failure after a success (criterion 36)", () => {
 
 describe("Accept and Dismiss (criterion 35)", () => {
   it("Accept applies the change with origin accepted_ai, once, and the adjustment disappears", async () => {
-    const f = okFetch(resultWith([adj("Telemedicine"), adj("Thoracentesis", "mark_limited")]));
-    const { result } = setup(rafael(), f);
+    const p = rafael();
+    const target = p.skills.skills.items[0].value!.name;
+    const f = okFetch(resultWith([adj("Telemedicine"), adj(target, "mark_limited")]));
+    const { result } = setup(p, f);
     await waitFor(() => expect(result.current.fit.adjustments).toHaveLength(2));
     const a = result.current.fit.adjustments[0];
     act(() => {
@@ -158,7 +160,7 @@ describe("Accept and Dismiss (criterion 35)", () => {
     expect(items).toHaveLength(1);
     expect(items[0].origin).toBe("accepted_ai");
     expect(items[0].value?.level).toBe("normal");
-    expect(result.current.fit.adjustments.map((x) => x.change.value)).toEqual(["Thoracentesis"]);
+    expect(result.current.fit.adjustments.map((x) => x.change.value)).toEqual([target]);
   });
 
   it("Accept of mark_limited changes the level of an existing item and leaves others alone", async () => {
@@ -175,6 +177,44 @@ describe("Accept and Dismiss (criterion 35)", () => {
     expect(hit?.value?.level).toBe("limited");
     expect(hit?.origin).toBe("accepted_ai");
     expect(items.filter((i) => i.origin === "accepted_ai")).toHaveLength(1);
+  });
+
+  it("Mark limited is neither shown nor applied when the skill is not on the profile (D-003)", async () => {
+    const p = rafael();
+    const f = okFetch(resultWith([adj("Not A Real Skill", "mark_limited")]));
+    const { result } = setup(p, f);
+    await waitFor(() => expect(result.current.fit.status).toBe("ready"));
+    expect(result.current.fit.adjustments).toHaveLength(0);
+    const before = structuredClone(result.current.profile);
+    act(() => result.current.fit.accept(adj("Not A Real Skill", "mark_limited")));
+    expect(result.current.profile).toEqual(before);
+  });
+
+  it("an unrelated edit does not restart a running call or retry a failed one (D-004, criterion 33)", async () => {
+    const p = rafael();
+    let calls = 0;
+    const slow = vi.fn((_u: unknown, init?: RequestInit) => {
+      calls += 1;
+      return new Promise<Response>((resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        setTimeout(() => resolve(new Response("{}", { status: 500 })), 80);
+      });
+    }) as unknown as typeof fetch;
+    const { result } = setup(p, slow);
+    await waitFor(() => expect(calls).toBe(1));
+    act(() => {
+      const next = structuredClone(result.current.profile);
+      next.who.phone.value = "555-0100";
+      result.current.setProfile(next);
+    });
+    await waitFor(() => expect(result.current.fit.status).toBe("unavailable"));
+    act(() => {
+      const next = structuredClone(result.current.profile);
+      next.who.phone.value = "555-0101";
+      result.current.setProfile(next);
+    });
+    await new Promise((r) => setTimeout(r, 120));
+    expect(calls).toBe(1);
   });
 
   it("Dismiss hides the change, keeps it hidden across a re-run and a reload, and Start over clears it", async () => {
