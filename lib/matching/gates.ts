@@ -150,8 +150,10 @@ export function requiredYearsGate(profile: Profile, job: Job): GateResult {
   const years = profile.experience.yearsInPractice;
   const months = years ? totalMonths(years) : 0;
   const min = job.minYearsExperience;
-  if (min <= 0 || job.minYearsLevel === "preferred" || months >= min * 12) {
-    return gate("requiredYears", "passed", min > 0 ? `You meet the ${min}-year minimum.` : "This job has no minimum years.");
+  if (min <= 0) return gate("requiredYears", "passed", "This job has no minimum years.");
+  if (months >= min * 12) return gate("requiredYears", "passed", `You meet the ${min}-year minimum.`);
+  if (job.minYearsLevel === "preferred") {
+    return gate("requiredYears", "passed", `This job prefers at least ${min} year${min === 1 ? "" : "s"} of experience, but doesn't require it.`);
   }
   return gate("requiredYears", "blocked", `This job requires at least ${min} year${min === 1 ? "" : "s"} of experience.`);
 }
