@@ -1,0 +1,145 @@
+{
+  "_notes": [
+    "Hand-written expected results (D-032). Move this file to tests/fixtures/expected/ before the build starts.",
+    "state is one of: from_cv, check, missing. origin is one of: cv, rewritten, added_by_you, accepted_ai. Write 'original' only when origin is rewritten.",
+    "gate result is one of: passed, partial, blocked. Points per category follow D-021; partials are -10 each (D-012).",
+    "Key names are a starting point; the worker maps them to the lib/profile and lib/matching types without changing any value.",
+    "expectedProfile is the profile right after the CV is read, before any answer: fields that start Missing are null and missing, and Please check fields hold the value as read. The matches use this profile with every check field confirmed as read, plus the answers under inputs.",
+    "Mohannad's choices: licences I could get = Florida only; top matches list only jobs that are not blocked, so Rafael has one (job-004); blocked example = job-010; open to relocation = yes; citizenship Colombia; earliest start 2027-03-01. Field-by-field values and states below were filled in by the consultant session at his request, following D-009, D-022 to D-025.",
+    "Please check reasons: subspecialty = guessed from 'Hospitalist (locums)' (D-024); board = CV says 'awaiting' for an exam taken 08/2023, over three years ago; residency = start '7/1/2020' reads two ways (D-025); PA licence = 'applied PA 2024', is it still pending; inpatient medicine = added from the hospitalist role (D-022); preferred states = 'or Florida?' ends in a question mark.",
+    "Quiet rewrites assume these pairs exist in data/term-synonyms.json (D-023, D-024): skill 'vent mgmt' = vent management; skill 'H&P' = history and physical; skill 'EKG interp.' = EKG interpretation; procedure 'CVC' = central venous catheter (and job wording 'central lines' = central venous catheter); procedure 'thora' = thoracentesis; procedure 'LP' = lumbar puncture; procedure 'art. lines' = arterial line; procedure 'ABG' = arterial blood gas; language 'Port.' = Portuguese; fluency 'some' = basic; visa 'J-1 (waiver needed)' = needs_j1_waiver.",
+    "Not a skill: 'IM', 'USMLE', 'ABIM-BE' and 'J1' in the skills line are a specialty, an exam, a board and a visa, read into their own fields. USMLE steps and the Colombian intern year are left out of the profile (D-009). Fellowships and in-training are read as none from the full training history; they are not fill-in fields.",
+    "Years in practice counts from the first attending job after training: Hospitalist (locums) from 'Aug ’23' (taken as 1 August 2023) to today = 3 years 4 months. The research assistant post (2021) was during residency and does not count."
+  ],
+  "cv": "starter-pack/cvs/cv-02-rafael-montes-vega.pdf",
+  "today": "2026-12-04",
+
+  "inputs": {
+    "answersToMissingFields": {
+      "citizenship": "Colombia",
+      "licencesICouldGet": ["FL"],
+      "earliestStartDate": "2027-03-01",
+      "openToRelocation": true,
+      "employmentTypes": ["open_to_any"]
+    },
+    "checkFieldAnswers": "all confirmed as extracted",
+    "aiLevels": {
+      "_note": "none / some / good / strong for every job listed below in topMatches; blocked jobs get no AI points",
+      "byJob": { "job-004": "good" }
+    },
+    "aiAdjustments": []
+  },
+
+  "expectedProfile": {
+    "who": {
+      "name": { "value": "Rafael Montes Vega", "state": "from_cv", "origin": "cv" },
+      "email": { "value": "r.montesvega@example.com", "state": "from_cv", "origin": "cv" },
+      "phone": { "value": "973-555-0168", "state": "from_cv", "origin": "cv" },
+      "currentLocation": { "value": { "city": "Newark", "stateOrProvince": "NJ", "country": "US" }, "state": "from_cv", "origin": "cv" }
+    },
+    "clinical": {
+      "primarySpecialty": { "value": "Internal Medicine", "state": "from_cv", "origin": "cv" },
+      "subspecialty": { "value": "Hospital Medicine", "state": "check", "origin": "rewritten", "original": "Hospitalist (locums)" },
+      "boards": [
+        { "value": { "board": "ABIM", "specialty": "Internal Medicine", "status": "eligible_exam_pending", "year": 2023 }, "state": "check", "origin": "cv" }
+      ]
+    },
+    "training": {
+      "medicalDegree": { "value": { "school": "Facultad de Medicina, Instituto Cientifico del Magdalena, Bogota", "year": 2016 }, "state": "from_cv", "origin": "cv" },
+      "residency": { "value": { "program": "Ironbound Community Medical Center, Newark, NJ", "specialty": "Internal Medicine", "start": "2020-07-01", "end": "2023-06" }, "state": "check", "origin": "cv", "original": null },
+      "fellowships": { "value": [], "state": "from_cv", "origin": "cv" },
+      "inTraining": { "value": { "inTraining": false, "pgyLevel": null, "expectedFinish": null }, "state": "from_cv", "origin": "cv" }
+    },
+    "experience": {
+      "jobs": [
+        { "value": { "role": "Hospitalist (locums)", "organisation": "Various NJ sites, mostly Inland Harbor Medical and Garden Park Community", "start": "2023-08", "end": null, "bullets": ["~ census 14-18, nights mix"] }, "state": "from_cv", "origin": "cv" },
+        { "value": { "role": "Research assistant (part-time)", "organisation": "Metro Clinic Research Group, Newark", "start": "2021-03-13", "end": "2021-11", "bullets": [] }, "state": "from_cv", "origin": "cv" }
+      ],
+      "yearsInPractice": { "years": 3, "months": 4 }
+    },
+    "eligibility": {
+      "licences": [
+        { "value": { "state": "NJ", "status": "active" }, "state": "from_cv", "origin": "cv" },
+        { "value": { "state": "PA", "status": "pending" }, "state": "check", "origin": "cv" }
+      ],
+      "licencesICouldGet": { "value": null, "state": "missing", "origin": null },
+      "citizenship": { "value": null, "state": "missing", "origin": null },
+      "workAuthorisation": { "value": "needs_j1_waiver", "state": "from_cv", "origin": "rewritten", "original": "J-1 (waiver needed)" },
+      "ecfmgCertified": { "value": true, "state": "from_cv", "origin": "cv" }
+    },
+    "skills": {
+      "skills": [
+        { "value": { "name": "inpatient medicine", "level": "normal" }, "state": "check", "origin": "rewritten", "original": "Hospitalist (locums)" },
+        { "value": { "name": "vent management", "level": "normal" }, "state": "from_cv", "origin": "rewritten", "original": "vent mgmt" },
+        { "value": { "name": "history and physical", "level": "normal" }, "state": "from_cv", "origin": "rewritten", "original": "H&P" },
+        { "value": { "name": "EKG interpretation", "level": "normal" }, "state": "from_cv", "origin": "rewritten", "original": "EKG interp." },
+        { "value": { "name": "ACLS", "level": "normal" }, "state": "from_cv", "origin": "cv", "original": null },
+        { "value": { "name": "BLS", "level": "normal" }, "state": "from_cv", "origin": "cv", "original": null },
+        { "value": { "name": "PALS", "level": "normal" }, "state": "from_cv", "origin": "cv", "original": null }
+      ],
+      "procedures": [
+        { "value": { "name": "central venous catheter", "level": "normal" }, "state": "from_cv", "origin": "rewritten", "original": "CVC" },
+        { "value": { "name": "paracentesis", "level": "normal" }, "state": "from_cv", "origin": "cv", "original": null },
+        { "value": { "name": "thoracentesis", "level": "normal" }, "state": "from_cv", "origin": "rewritten", "original": "thora" },
+        { "value": { "name": "lumbar puncture", "level": "normal" }, "state": "from_cv", "origin": "rewritten", "original": "LP" },
+        { "value": { "name": "arterial line", "level": "normal" }, "state": "from_cv", "origin": "rewritten", "original": "art. lines" },
+        { "value": { "name": "arterial blood gas", "level": "normal" }, "state": "from_cv", "origin": "rewritten", "original": "ABG" }
+      ],
+      "languages": [
+        { "value": { "name": "Spanish", "fluency": "native" }, "state": "from_cv", "origin": "cv", "original": null },
+        { "value": { "name": "English", "fluency": "fluent" }, "state": "from_cv", "origin": "cv", "original": null },
+        { "value": { "name": "Portuguese", "fluency": "basic" }, "state": "from_cv", "origin": "rewritten", "original": "Port. (some)" }
+      ]
+    },
+    "preferences": {
+      "preferredStates": { "value": ["NJ", "PA", "NY", "FL"], "state": "check", "origin": "cv" },
+      "openToRelocation": { "value": null, "state": "missing", "origin": null },
+      "employmentTypes": { "value": [], "state": "missing", "origin": null },
+      "earliestStartDate": { "value": null, "state": "missing", "origin": null },
+      "openToRuralOrUnderserved": { "value": true, "state": "from_cv", "origin": "cv" }
+    },
+    "flags": { "suspectedInstructions": [] },
+    "summary": { "toCheck": 6, "missing": 5 }
+  },
+
+  "topMatches": [
+    {
+      "rank": 1,
+      "jobId": "job-004",
+      "gates": [
+        { "gate": "licence", "result": "passed" },
+        { "gate": "visa", "result": "passed" },
+        { "gate": "board", "result": "passed" },
+        { "gate": "requiredYears", "result": "passed" },
+        { "gate": "specialty", "result": "passed" },
+        { "gate": "subspecialtyBoardOrFellowship", "result": "passed" },
+        { "gate": "employmentType", "result": "passed" }
+      ],
+      "fit": { "specialty": 30, "skillsAndProcedures": 25, "yearsBeyondMinimum": 10, "location": 10, "languages": 5 },
+      "partialPenalty": 0,
+      "ai": 14,
+      "percent": 94,
+      "group": "main"
+    }
+  ],
+
+  "blockedExample": {
+    "jobId": "job-010",
+    "gates": [
+      { "gate": "licence", "result": "blocked" },
+      { "gate": "visa", "result": "passed" },
+      { "gate": "board", "result": "partial" },
+      { "gate": "requiredYears", "result": "passed" },
+      { "gate": "specialty", "result": "passed" },
+      { "gate": "subspecialtyBoardOrFellowship", "result": "passed" },
+      { "gate": "employmentType", "result": "passed" }
+    ],
+    "blockedBy": ["licence"],
+    "firstReason": "You don't have a Michigan licence. Add Michigan under licences you could get to see this job.",
+    "fit": { "specialty": 30, "skillsAndProcedures": 17, "yearsBeyondMinimum": 8, "location": 6, "languages": 5 },
+    "partialPenalty": 10,
+    "scoreBeforeCap": 56,
+    "percent": 40,
+    "group": "not_a_fit_now"
+  }
+}

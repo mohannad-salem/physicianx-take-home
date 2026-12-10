@@ -18,7 +18,14 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Add stack specific entries (node_modules/, dist/, __pycache__/ ...) once the stack is chosen.
-
 # Take-home brief from the company: kept out of the public repo (decided 2026-12-04)
 /starter-pack/*.pdf
+
+# Node and Next.js
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+app.log
+app.pid

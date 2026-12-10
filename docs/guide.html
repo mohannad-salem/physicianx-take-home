@@ -1,39 +1,38 @@
-<title>TODO App 101</title>
+<title>CV to Profile & Job Match 101</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <!--
   The project's 101 guide: a one-page crash course, built like the Workflow Kit Field Guide.
   The design partner fills every TODO in the project design session and updates the page at
   every milestone close. Plain words, no jargon without a one-line explanation.
-  Use the app's own colours and fonts from docs/design.md in the :root tokens below (keep the
-  token names, and set both light and dark values). Publish it with /publish-guide.
+  Colours and fonts follow docs/design.md (dark navy, electric blue, system font, monospace labels).
+  Publish it with /publish-guide.
 -->
 <style>
-:root { --bg:#f3f5f7; --panel:#fff; --ink:#15212c; --muted:#5a6875; --line:#d9e0e6; --accent:#0d7a72; --soft:#e2f2ef; --warn:#b56a00; --warn-soft:#fbeed9;
-  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0f161d; --panel:#16202a; --ink:#e6edf3; --muted:#9aa8b5; --line:#2a3742; --accent:#4cc2b6; --soft:#12302d; --warn:#f0a63a; --warn-soft:#35270f; color-scheme:dark } }
-:root[data-theme="dark"] { --bg:#0f161d; --panel:#16202a; --ink:#e6edf3; --muted:#9aa8b5; --line:#2a3742; --accent:#4cc2b6; --soft:#12302d; --warn:#f0a63a; --warn-soft:#35270f; color-scheme:dark }
+:root { --bg:#F4F6FB; --panel:#fff; --ink:#131A2D; --muted:#4D5874; --line:#D9DFEC; --accent:#2B47D9; --soft:#E8ECFB; --warn:#8F5A00; --warn-soft:#FCF0DA;
+  --display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,"SF Mono",Consolas,monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0B1020; --panel:#182139; --ink:#E8ECF5; --muted:#A4AEC4; --line:#2A3656; --accent:#8FA3FF; --soft:#1E2943; --warn:#F5B54A; --warn-soft:#33270F; color-scheme:dark } }
+:root[data-theme="dark"] { --bg:#0B1020; --panel:#182139; --ink:#E8ECF5; --muted:#A4AEC4; --line:#2A3656; --accent:#8FA3FF; --soft:#1E2943; --warn:#F5B54A; --warn-soft:#33270F; color-scheme:dark }
 body { background:var(--bg); color:var(--ink); font:16px/1.6 var(--body); }
 .wrap { max-width:980px; margin:0 auto; padding-block:2.5rem 4rem; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); }
 h1,h2,h3 { font-family:var(--display); line-height:1.15; text-wrap:balance; margin:0; }
-h1 { font-size:clamp(2rem,5vw,3rem); } h2 { font-size:1.6rem; } h3 { font-size:1.1rem; }
+h1 { font-size:clamp(2rem,5vw,3rem); font-weight:200; } h2 { font-size:1.6rem; font-weight:300; } h3 { font-size:1.05rem; font-weight:600; }
 p { margin:0; max-width:68ch; }
 code { font-family:var(--mono); font-size:.88em; background:var(--soft); padding:.1em .35em; border-radius:4px; }
 section { display:grid; gap:1rem; margin-top:3rem; }
-.eyebrow { font-family:var(--mono); font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.eyebrow { font-family:var(--mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:.15rem .6rem; justify-self:start; }
 .lede { font-size:1.15rem; color:var(--muted); }
 .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:.75rem; }
-.card { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:8px; padding:.9rem 1rem; display:grid; gap:.3rem; min-width:0; }
+.card { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:12px; padding:.9rem 1rem; display:grid; gap:.3rem; min-width:0; }
 .card .where { font-family:var(--mono); font-size:.75rem; color:var(--muted); overflow-wrap:anywhere; }
-.panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:1rem; overflow-x:auto; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:1rem; overflow-x:auto; }
 pre.mermaid { margin:0 auto; max-width:620px; text-align:center; background:transparent; }
 ol.steps { margin:0; padding-left:1.3rem; display:grid; gap:.4rem; }
 table { width:100%; border-collapse:collapse; } th,td { text-align:left; padding:.5rem .6rem; border-bottom:1px solid var(--line); vertical-align:top; }
 th { font-family:var(--mono); font-size:.75rem; text-transform:uppercase; color:var(--muted); }
 .status { font-family:var(--mono); font-size:.8rem; padding:.1rem .5rem; border-radius:999px; background:var(--soft); color:var(--accent); white-space:nowrap; }
 .status.next { background:var(--warn-soft); color:var(--warn); }
-#faq-filter { font:inherit; padding:.55rem .75rem; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--ink); width:100%; max-width:420px; }
-details { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:.2rem .9rem; }
+#faq-filter { font:inherit; padding:.55rem .75rem; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); width:100%; max-width:420px; }
+details { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:.2rem .9rem; }
 summary { cursor:pointer; font-weight:600; padding:.6rem 0; }
 details > div { padding:0 0 .9rem; }
 footer { margin-top:3.5rem; padding-top:1.25rem; border-top:1px solid var(--line); color:var(--muted); font-size:.85rem; }
@@ -42,63 +41,117 @@ a { color:var(--accent); } :focus-visible { outline:2px solid var(--warn); outli
 
 <div class="wrap">
   <header style="display:grid;gap:1rem">
-    <span class="eyebrow">TODO app name · 101 guide</span>
-    <h1>How TODO app name works</h1>
-    <p class="lede">TODO: two sentences. What the app does and who it's for.</p>
+    <span class="eyebrow">CV to Profile &amp; Job Match · 101 guide</span>
+    <h1>How CV to Profile &amp; Job Match works</h1>
+    <p class="lede">A physician drops in their CV and gets a profile they can trust, with every unsure field flagged and every AI guess traceable to a line of the CV. Next to it, all 12 sample jobs get a match % with plain reasons that update live as the profile is edited. Built for the PhysicianX take-home, runs on your own machine.</p>
   </header>
 
   <section><span class="eyebrow">The pieces</span><h2>What it's made of</h2>
-    <!-- One card per main piece (the app screens, the backend, the database, outside services, background jobs). -->
     <div class="grid">
-      <div class="card"><h3>TODO piece</h3><span class="where">TODO folder or service</span><p>TODO: what it does, in one sentence.</p></div>
+      <div class="card"><h3>Main screen</h3><span class="where">app/, components/</span><p>Profile on the left, matches on the right (on a phone: profile, with a bar that opens the matches).</p></div>
+      <div class="card"><h3>Profile</h3><span class="where">lib/profile/</span><p>What the physician says: seven groups of fields, each marked from your CV, please check, or missing. Saved in the browser.</p></div>
+      <div class="card"><h3>AI reader</h3><span class="where">lib/ai/, app/api/</span><p>Runs on the server. Sends the CV to Gemini, then checks every answer for shape and quotes before the app sees it.</p></div>
+      <div class="card"><h3>Experience fit</h3><span class="where">lib/experience-fit/</span><p>What the AI thinks of the physician's experience against each job, saved and only re-asked when the experience text changes.</p></div>
+      <div class="card"><h3>Matching engine</h3><span class="where">lib/matching/</span><p>Plain code, instant: checks whether each job is possible, scores the fit, adds the AI part, and writes the reasons.</p></div>
+      <div class="card"><h3>Job data</h3><span class="where">starter-pack/jobs.json, data/job-corrections.json</span><p>The 12 sample jobs, unchanged, plus a small file of hand-checked fixes where a job's fields contradict its own description.</p></div>
+      <div class="card"><h3>Analytics</h3><span class="where">lib/analytics/</span><p>One <code>track()</code> function that prints three events to the console.</p></div>
     </div>
   </section>
 
   <section><span class="eyebrow">Using it</span><h2>How to use it</h2>
-    <!-- The 3 to 6 main things a user does, in the user's words. -->
-    <ol class="steps"><li>TODO</li></ol>
+    <ol class="steps">
+      <li>Upload your CV (PDF or .txt). The app shows what it's reading while Gemini works.</li>
+      <li>If your CV contains text that looks like instructions to an AI, a box above the summary quotes it. Delete it from your experience if it isn't yours, then press "Got it".</li>
+      <li>Look at the summary: how many fields to check, how many missing. Fill in anything missing (start date, licences you could get, and so on).</li>
+      <li>Press "Next to check" to walk through the fields the AI was unsure about, most important first. Each one shows the line from your CV it came from.</li>
+      <li>Read your matches. Open a job to see whether you can take it, how well it fits, and what the AI added. Accept or dismiss AI suggestions.</li>
+      <li>Edit anything and watch the scores change. "Start over" wipes everything from the browser.</li>
+    </ol>
   </section>
 
   <section><span class="eyebrow">Under the hood</span><h2>How it works</h2>
-    <p>TODO: 3 to 5 sentences walking through the diagram.</p>
-    <!-- Top-down Mermaid flowchart of the main pieces and how they talk. Keep labels short; no "<" or HTML tags inside it. -->
+    <p>The CV goes to the server, which asks Gemini to turn it into a profile and checks the answer before sending it back. In the browser, the physician reviews the profile. Their experience bullets go back to the server once more, so Gemini can rate how well that experience fits each job and quote the line it relied on. The matching engine then combines everything in the browser: gates (can you take it?), up to 80 rule points (how well does it fit?), up to 20 AI points, and at most ±5 from AI suggestions. Because the engine is plain code, every edit updates the scores instantly.</p>
     <div class="panel"><pre class="mermaid">
 flowchart TD
-  U["TODO user"] --> A["TODO app"]
-  A --> B["TODO backend or database"]
+  U["Physician"] --> UP["Upload CV"]
+  UP --> EX["Server: extract with Gemini"]
+  EX --> P["Profile in the browser"]
+  P --> R["Review: check and fill in"]
+  R --> EF["Server: experience fit with Gemini"]
+  R --> M["Matching engine in the browser"]
+  EF --> M
+  J["12 jobs plus corrections"] --> M
+  M --> S["Match % and reasons"]
 </pre></div>
   </section>
 
   <section><span class="eyebrow">Try it</span><h2>Run it yourself</h2>
-    <!-- Commands from CLAUDE.md, each with what it does and what you should see. -->
     <div class="panel"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead>
-      <tbody><tr><td><code>TODO</code></td><td>TODO</td></tr></tbody></table></div>
+      <tbody>
+        <tr><td><code>npm install</code></td><td>Downloads the libraries the app needs. Then copy <code>.env.example</code> to <code>.env.local</code> and paste in a free Gemini key from Google AI Studio.</td></tr>
+        <tr><td><code>npm run dev</code></td><td>Starts the app. Open http://localhost:3000 and you should see the upload screen.</td></tr>
+        <tr><td><code>npm test</code></td><td>Runs the tests. The AI is faked, so no key or internet is needed.</td></tr>
+        <tr><td><code>npm run typecheck</code></td><td>Checks the TypeScript types without running anything.</td></tr>
+        <tr><td><code>npm run lint</code></td><td>Checks the code for common mistakes and style problems.</td></tr>
+      </tbody></table></div>
   </section>
 
   <section><span class="eyebrow">Find your way</span><h2>Where things live</h2>
     <div class="panel"><table><thead><tr><th>Folder</th><th>What's in it</th></tr></thead>
-      <tbody><tr><td><code>TODO/</code></td><td>TODO</td></tr></tbody></table></div>
+      <tbody>
+        <tr><td><code>app/</code></td><td>Pages, and the two server routes: <code>api/extract</code> and <code>api/experience-fit</code></td></tr>
+        <tr><td><code>components/</code></td><td>The screen pieces, built by hand</td></tr>
+        <tr><td><code>lib/profile/</code></td><td>Profile types, the list of fields the matching reads, saving to the browser</td></tr>
+        <tr><td><code>lib/experience-fit/</code></td><td>The browser hook that asks for and remembers the AI's experience rating</td></tr>
+        <tr><td><code>lib/matching/</code></td><td>Gates, points, caps, reasons: the whole match %</td></tr>
+        <tr><td><code>lib/ai/</code></td><td>Prompts, Gemini calls, and the checks on every AI answer (server only)</td></tr>
+        <tr><td><code>lib/analytics/</code></td><td>The <code>track()</code> function</td></tr>
+        <tr><td><code>lib/theme/</code></td><td>Dark or light theme: dark by default, light when your system asks or you switch</td></tr>
+        <tr><td><code>data/</code></td><td>The job corrections file and the synonym file (skills, boards and the other rewrites that stay quiet)</td></tr>
+        <tr><td><code>tests/fixtures/</code></td><td>Faked AI answers and .txt copies of the sample CVs</td></tr>
+        <tr><td><code>tests/fixtures/expected/</code></td><td>Mohannad's hand-written expected results, one file per sample CV; tests must match them</td></tr>
+        <tr><td><code>docs/</code></td><td>Brief, architecture, data model, design, decisions, mockups, this guide</td></tr>
+      </tbody></table></div>
   </section>
 
   <section><span class="eyebrow">Jargon</span><h2>Words to know</h2>
-    <!-- 5 to 15 terms this project uses, one line each. -->
-    <div class="panel"><table><tbody><tr><td><strong>TODO term</strong></td><td>TODO meaning, in plain words.</td></tr></tbody></table></div>
+    <div class="panel"><table><tbody>
+      <tr><td><strong>Gate</strong></td><td>A must-have check (licence, visa, board, years, specialty, employment type). Passed, partial (fixable, −10) or blocked (dead end).</td></tr>
+      <tr><td><strong>Fit points</strong></td><td>The 80 points that measure how well a possible job fits: specialty, skills, extra years, location, languages.</td></tr>
+      <tr><td><strong>Experience fit</strong></td><td>The AI's rating (none / some / good / strong = 0 to 20 points) of how well what you actually did matches the job.</td></tr>
+      <tr><td><strong>Adjustment</strong></td><td>An AI suggestion that the rules missed something, worth at most ±5, which you accept (it becomes part of your profile) or dismiss.</td></tr>
+      <tr><td><strong>"Limited"</strong></td><td>A skill or procedure you've done but don't practise now. Counts half.</td></tr>
+      <tr><td><strong>Not a fit right now</strong></td><td>Jobs with a blocked gate. Capped at 40%, each listing every blocker, dead ends first, then the ones you can fix. Jobs you could unblock yourself come first.</td></tr>
+      <tr><td><strong>Fingerprint</strong></td><td>A short code worked out from your experience text. If the text hasn't changed, the AI isn't asked again.</td></tr>
+      <tr><td><strong>Prompt injection</strong></td><td>Hidden text in a CV that tries to give the AI instructions. The app treats the CV as data, quotes every claim, and caps the AI's points.</td></tr>
+      <tr><td><strong>localStorage</strong></td><td>A small storage area inside your browser. The profile lives there; nothing goes to a database.</td></tr>
+      <tr><td><strong>Zod</strong></td><td>A library that checks data has the expected shape. Every AI answer goes through it.</td></tr>
+      <tr><td><strong>J-1 waiver, H-1B, TN</strong></td><td>US visa routes for doctors from abroad; each job says which it sponsors.</td></tr>
+      <tr><td><strong>ECFMG</strong></td><td>The certification a doctor trained outside the US needs before any US licence.</td></tr>
+    </tbody></table></div>
   </section>
 
   <section><span class="eyebrow">Progress</span><h2>What's done and what's next</h2>
-    <!-- One row per milestone: status "done", "now" or "next". -->
     <div class="panel"><table><thead><tr><th>Milestone</th><th>What it added</th><th>Status</th></tr></thead>
-      <tbody><tr><td>TODO</td><td>TODO</td><td><span class="status next">next</span></td></tr></tbody></table></div>
+      <tbody>
+        <tr><td>Project design</td><td>Brief, architecture, data model, look and feel, decisions D-001 to D-021</td><td><span class="status">done</span></td></tr>
+        <tr><td>cv-to-match</td><td>CV to profile, review step, match % for all 12 jobs, three analytics events, decisions D-022 to D-044</td><td><span class="status">done</span></td></tr>
+      </tbody></table></div>
   </section>
 
   <section><span class="eyebrow">Troubleshooting</span><h2>When something breaks</h2>
-    <input id="faq-filter" type="search" placeholder="Filter, e.g. login, build" autocomplete="off" aria-label="Filter troubleshooting">
+    <input id="faq-filter" type="search" placeholder="Filter, e.g. key, model, matches" autocomplete="off" aria-label="Filter troubleshooting">
     <div id="faq" style="display:grid;gap:.5rem">
-      <details><summary>TODO problem</summary><div><p>TODO fix.</p></div></details>
+      <details><summary>The upload says it couldn't read the CV</summary><div><p>Check that <code>.env.local</code> has <code>GEMINI_API_KEY</code> set, and restart <code>npm run dev</code> after changing it. The file must be a PDF or a .txt.</p></div></details>
+      <details><summary>Gemini says the model isn't found</summary><div><p>Google retires models over time. The default is <code>gemini-3.6-flash</code>. If it has been retired, look up the current free-tier Flash model on Google AI Studio and put its name in <code>GEMINI_MODEL</code> in <code>.env.local</code>.</p></div></details>
+      <details><summary>The upload says "Gemini is busy"</summary><div><p>Google's model was overloaded. The app already tried twice more on its own. Wait a minute, then press "Try again"; your file is still in the page.</p></div></details>
+      <details><summary>No matches are showing</summary><div><p>Matches stay locked until nothing they need is missing. Fill in the fields marked "Missing", or choose "None" where that's the honest answer.</p></div></details>
+      <details><summary>The AI line says "Experience fit unavailable"</summary><div><p>The second Gemini call failed (no key, rate limit, network). Scores still work from the rules alone, scaled to 100. Try again in a minute.</p></div></details>
+      <details><summary>Everything is in "Not a fit right now"</summary><div><p>Usually a licence or visa gate. Add the states where you could get a licence under "Licences I could get"; those turn many blocked jobs into partial ones.</p></div></details>
     </div>
   </section>
 
-  <footer>TODO app name · updated TODO date, after milestone TODO · source: <code>docs/guide.html</code></footer>
+  <footer>CV to Profile &amp; Job Match · updated 10 December 2026, after the cv-to-match milestone · source: <code>docs/guide.html</code></footer>
 </div>
 
 <script>

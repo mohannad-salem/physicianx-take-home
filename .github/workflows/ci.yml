@@ -1,5 +1,14 @@
 name: CI
 
+# What the app code must provide for this workflow (thread 1, the scaffold, provides it):
+# - package.json at the repo root with these scripts: lint, typecheck (tsc --noEmit),
+#   test (vitest run), build (next build) and start (next start).
+# - package-lock.json committed, so `npm ci` installs exactly the locked versions.
+# - The app, after `npm run build` and `npm start`, answering on http://localhost:3000
+#   with no GEMINI_API_KEY and no .env.local: the upload page must load without a key.
+# - Tests that never need a key or the network (AI calls are always faked).
+# There is no database, so there are no database tests.
+#
 # Keep the workflow named "CI" and the job named "test": the merge workflow and the
 # required status check on main both depend on those names.
 #
@@ -16,28 +25,50 @@ on:
   # so the combined code of all merged pull requests is tested.
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      # TODO: replace the placeholder BEFORE the first threads start (SETUP.md, section 7, step 3).
-      # 1. Install, lint, type check (if the language has one) and test, using the same commands
-      #    as CLAUDE.md.
-      # 2. If the app has a database, run the database tests against a real one (a service
-      #    container, or the database tool's local mode), so access rules and migrations are tested.
-      # 3. Start the app for real and check it answers. Tests use fakes, so a setup that was
-      #    never started can pass every test and still crash on first run. For example:
-      #
-      #      - name: Start the app
-      #        run: docker compose up -d --build --wait
-      #      - name: Check it answers
-      #        run: curl --fail --retry 10 --retry-delay 3 --retry-all-errors http://localhost:8000/health
-      #      - name: Logs and stop
-      #        if: always()
-      #        run: docker compose logs && docker compose down -v
-      #
-      # Until then this job passes (with a warning) so the workflow can be tested end to end.
-      - name: Placeholder
-        run: echo "::warning::CI is still the placeholder and tests nothing. Replace it before the first threads start."
+      - name: Set up Node (current LTS)
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # Tests use fakes, so a setup that was never started can pass every test and still
+      # crash on first run. Start the real app, with no Gemini key, and check it answers.
+      - name: Start the app
+        run: |
+          npm start > app.log 2>&1 &
+          echo $! > app.pid
+
+      - name: Check it answers
+        run: curl --fail --silent --show-error --output /dev/null --retry 15 --retry-delay 2 --retry-all-errors http://localhost:3000
+
+      - name: Logs and stop
+        if: always()
+        run: |
+          cat app.log || true
+          kill "$(cat app.pid)" || true
