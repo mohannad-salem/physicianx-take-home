@@ -18,7 +18,7 @@ export interface Column {
 }
 
 export type Editor =
-  | { kind: "text"; none?: boolean }
+  | { kind: "text"; none?: boolean; date?: boolean }
   | { kind: "choice"; options: readonly Option[] }
   | { kind: "bool" }
   | { kind: "codes"; none: boolean }
@@ -190,7 +190,7 @@ export const ROW_SPECS: readonly RowSpec[] = [
   row("preferences", "preferredStates", "Preferred states", { kind: "codes", none: true }),
   row("preferences", "openToRelocation", "Open to relocation", { kind: "bool" }),
   row("preferences", "employmentTypes", "Employment types", { kind: "multi", options: EMPLOYMENT_TYPES }),
-  row("preferences", "earliestStartDate", "Earliest start", { kind: "text" }),
+  row("preferences", "earliestStartDate", "Earliest start", { kind: "text", date: true }),
   row("preferences", "openToRuralOrUnderserved", "Rural or underserved", { kind: "bool" }),
 ];
 
@@ -287,6 +287,11 @@ export function applyDraft(profile: Profile, spec: RowSpec, draft: Draft): Apply
     case "text": {
       const text = String(draft).trim();
       if (!text) return fail(e.none ? "Type a value, or press None." : "Type a value first.");
+      if (e.date) {
+        const d = parseDate(text);
+        if (!d) return fail("That doesn't look like a date. Try “1 July 2027” or “2027-07-01”.");
+        return finish(setFieldValue(profile, spec.ref, d.iso));
+      }
       return finish(setFieldValue(profile, spec.ref, text));
     }
     case "choice": {
