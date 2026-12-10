@@ -79,6 +79,8 @@ const range = (start?: string | null, end?: string | null, open = "now") =>
 function describeOne(spec: RowSpec, value: unknown): string {
   const v = value as Record<string, unknown> | string | boolean | string[] | null;
   switch (spec.id) {
+    case "earliestStartDate":
+      return monthName(String(v));
     case "workAuthorisation":
       return label(WORK_AUTHORISATION, String(v));
     case "employmentTypes":
