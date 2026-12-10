@@ -61,6 +61,7 @@ a { color:var(--accent); } :focus-visible { outline:2px solid var(--warn); outli
   <section><span class="eyebrow">Using it</span><h2>How to use it</h2>
     <ol class="steps">
       <li>Upload your CV (PDF or .txt). The app shows what it's reading while Gemini works.</li>
+      <li>If your CV contains text that looks like instructions to an AI, a box above the summary quotes it. Delete it from your experience if it isn't yours, then press "Got it".</li>
       <li>Look at the summary: how many fields to check, how many missing. Fill in anything missing (start date, licences you could get, and so on).</li>
       <li>Press "Next to check" to walk through the fields the AI was unsure about, most important first. Each one shows the line from your CV it came from.</li>
       <li>Read your matches. Open a job to see whether you can take it, how well it fits, and what the AI added. Accept or dismiss AI suggestions.</li>
@@ -105,20 +106,22 @@ flowchart TD
         <tr><td><code>lib/matching/</code></td><td>Gates, points, caps, reasons: the whole match %</td></tr>
         <tr><td><code>lib/ai/</code></td><td>Prompts, Gemini calls, and the checks on every AI answer (server only)</td></tr>
         <tr><td><code>lib/analytics/</code></td><td>The <code>track()</code> function</td></tr>
-        <tr><td><code>data/</code></td><td>The job corrections file and the skills synonym file</td></tr>
+        <tr><td><code>lib/theme/</code></td><td>Dark or light theme: dark by default, light when your system asks or you switch</td></tr>
+        <tr><td><code>data/</code></td><td>The job corrections file and the synonym file (skills, boards and the other rewrites that stay quiet)</td></tr>
         <tr><td><code>tests/fixtures/</code></td><td>Faked AI answers and .txt copies of the sample CVs</td></tr>
+        <tr><td><code>tests/fixtures/expected/</code></td><td>Mohannad's hand-written expected results, one file per sample CV; tests must match them</td></tr>
         <tr><td><code>docs/</code></td><td>Brief, architecture, data model, design, decisions, mockups, this guide</td></tr>
       </tbody></table></div>
   </section>
 
   <section><span class="eyebrow">Jargon</span><h2>Words to know</h2>
     <div class="panel"><table><tbody>
-      <tr><td><strong>Gate</strong></td><td>A must-have check (licence, visa, board, years, specialty). Passed, partial (fixable, −10) or blocked (dead end).</td></tr>
+      <tr><td><strong>Gate</strong></td><td>A must-have check (licence, visa, board, years, specialty, employment type). Passed, partial (fixable, −10) or blocked (dead end).</td></tr>
       <tr><td><strong>Fit points</strong></td><td>The 80 points that measure how well a possible job fits: specialty, skills, extra years, location, languages.</td></tr>
       <tr><td><strong>Experience fit</strong></td><td>The AI's rating (none / some / good / strong = 0 to 20 points) of how well what you actually did matches the job.</td></tr>
       <tr><td><strong>Adjustment</strong></td><td>An AI suggestion that the rules missed something, worth at most ±5, which you accept (it becomes part of your profile) or dismiss.</td></tr>
       <tr><td><strong>"Limited"</strong></td><td>A skill or procedure you've done but don't practise now. Counts half.</td></tr>
-      <tr><td><strong>Not a fit right now</strong></td><td>Jobs with a blocked gate. Capped at 40%, shown with what would unblock them.</td></tr>
+      <tr><td><strong>Not a fit right now</strong></td><td>Jobs with a blocked gate. Capped at 40%, each listing every blocker, dead ends first, then the ones you can fix. Jobs you could unblock yourself come first.</td></tr>
       <tr><td><strong>Fingerprint</strong></td><td>A short code worked out from your experience text. If the text hasn't changed, the AI isn't asked again.</td></tr>
       <tr><td><strong>Prompt injection</strong></td><td>Hidden text in a CV that tries to give the AI instructions. The app treats the CV as data, quotes every claim, and caps the AI's points.</td></tr>
       <tr><td><strong>localStorage</strong></td><td>A small storage area inside your browser. The profile lives there; nothing goes to a database.</td></tr>
@@ -132,7 +135,7 @@ flowchart TD
     <div class="panel"><table><thead><tr><th>Milestone</th><th>What it added</th><th>Status</th></tr></thead>
       <tbody>
         <tr><td>Project design</td><td>Brief, architecture, data model, look and feel, decisions D-001 to D-021</td><td><span class="status">done</span></td></tr>
-        <tr><td>First milestone</td><td>CV to profile, review step, match % for all 12 jobs, three analytics events</td><td><span class="status next">next</span></td></tr>
+        <tr><td>cv-to-match</td><td>CV to profile, review step, match % for all 12 jobs, three analytics events, decisions D-022 to D-044</td><td><span class="status">done</span></td></tr>
       </tbody></table></div>
   </section>
 
@@ -140,14 +143,15 @@ flowchart TD
     <input id="faq-filter" type="search" placeholder="Filter, e.g. key, model, matches" autocomplete="off" aria-label="Filter troubleshooting">
     <div id="faq" style="display:grid;gap:.5rem">
       <details><summary>The upload says it couldn't read the CV</summary><div><p>Check that <code>.env.local</code> has <code>GEMINI_API_KEY</code> set, and restart <code>npm run dev</code> after changing it. The file must be a PDF or a .txt.</p></div></details>
-      <details><summary>Gemini says the model isn't found</summary><div><p>Google retires models over time. Look up the current free-tier Flash model on Google AI Studio and put its name in <code>GEMINI_MODEL</code> in <code>.env.local</code>.</p></div></details>
+      <details><summary>Gemini says the model isn't found</summary><div><p>Google retires models over time. The default is <code>gemini-3.6-flash</code>. If it has been retired, look up the current free-tier Flash model on Google AI Studio and put its name in <code>GEMINI_MODEL</code> in <code>.env.local</code>.</p></div></details>
+      <details><summary>The upload says "Gemini is busy"</summary><div><p>Google's model was overloaded. The app already tried twice more on its own. Wait a minute, then press "Try again"; your file is still in the page.</p></div></details>
       <details><summary>No matches are showing</summary><div><p>Matches stay locked until nothing they need is missing. Fill in the fields marked "Missing", or choose "None" where that's the honest answer.</p></div></details>
       <details><summary>The AI line says "Experience fit unavailable"</summary><div><p>The second Gemini call failed (no key, rate limit, network). Scores still work from the rules alone, scaled to 100. Try again in a minute.</p></div></details>
       <details><summary>Everything is in "Not a fit right now"</summary><div><p>Usually a licence or visa gate. Add the states where you could get a licence under "Licences I could get"; those turn many blocked jobs into partial ones.</p></div></details>
     </div>
   </section>
 
-  <footer>CV to Profile &amp; Job Match · updated 4 December 2026, after the project design session · source: <code>docs/guide.html</code></footer>
+  <footer>CV to Profile &amp; Job Match · updated 10 December 2026, after the cv-to-match milestone · source: <code>docs/guide.html</code></footer>
 </div>
 
 <script>
